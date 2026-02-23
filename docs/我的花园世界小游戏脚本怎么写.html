@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的花园世界小游戏脚本怎么写 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../学习笔记/styles.css">
+  <style>
+    .replies-title { font-size: 1.1rem; color: var(--gold); margin: 2rem 0 1rem; }
+    .reply { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+    .reply-nested { margin-left: 1.5rem; margin-top: 0.5rem; border-left: 3px solid var(--border); padding-left: 0.75rem; }
+    .reply-children { margin-top: 0.5rem; }
+    .reply-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .reply-author { font-weight: 600; color: var(--gold); }
+    .reply-time { font-size: 0.8rem; color: var(--muted); }
+    .reply-body { color: var(--text); font-size: 0.95rem; white-space: pre-wrap; }
+    .reply-actions { margin-top: 0.5rem; }
+    .reply-btn { font-size: 0.85rem; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
+    .reply-btn:hover { color: var(--gold); }
+    .reply-to-bar { background: rgba(232,184,74,0.1); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+    .reply-to-bar span { color: var(--gold); }
+    .reply-to-bar .cancel-reply { margin-left: 0.5rem; cursor: pointer; text-decoration: underline; }
+    .reply-form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-top: 1rem; }
+    .reply-form label { display: block; margin-bottom: 0.35rem; color: var(--muted); font-size: 0.9rem; }
+    .reply-form input, .reply-form textarea { width: 100%; max-width: 480px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: inherit; }
+    .reply-form textarea { min-height: 80px; resize: vertical; }
+    .reply-form button { padding: 0.5rem 1.25rem; background: rgba(232,184,74,0.2); color: var(--gold); border: 1px solid var(--gold); border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+    .reply-form button:hover { background: rgba(232,184,74,0.3); }
+    .reply-form .hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    pre { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.9rem; }
+    .section { margin-bottom: 1.5rem; }
+    nav { margin-bottom: 1rem; }
+    nav a { color: var(--muted); text-decoration: none; margin-right: 1rem; font-size: 0.9rem; }
+    nav a:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav><a href="../学习笔记/讨论中.html">← 讨论中</a><a href="../">首页</a></nav>
+    <a href="../学习笔记/讨论中.html">← 返回讨论中</a>
+    <a href="../" class="back-btn" style="margin-left:0.5rem">返回首页</a>
+
+    <header class="article-header">
+      <h1>我的花园世界小游戏脚本怎么写</h1>
+      <p class="meta">文档库 · 游戏脚本 · 花园/种植类</p>
+    </header>
+
+    <div class="section reply-block">
+      <h2 id="meaning">一、「脚本」可以指什么</h2>
+      <p>在「我的花园世界」这类小游戏里，写脚本通常有几种含义，先确定你要的是哪一种：</p>
+      <table>
+        <thead><tr><th>含义</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>游戏逻辑脚本</strong></td><td>你自己在做这款游戏，用代码实现种植、浇水、收获、任务等玩法。</td></tr>
+          <tr><td><strong>自动化/外挂脚本</strong></td><td>对已有游戏（如手游/页游）写自动化点击、定时收菜等，可能违反游戏条款，需自行判断风险。</td></tr>
+          <tr><td><strong>模组/扩展脚本</strong></td><td>游戏支持 Mod 或插件时，用 Lua/JS 等写新植物、新任务。</td></tr>
+          <tr><td><strong>内置关卡/剧情脚本</strong></td><td>用简单脚本描述关卡流程、对话、事件顺序（如 Yarn、Twine、自定义 DSL）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2 id="tech">二、技术选型（按平台）</h2>
+      <ul>
+        <li><strong>网页小游戏</strong>：用 JavaScript（或 TypeScript）写逻辑；可配合 Canvas/WebGL 或 DOM 渲染。</li>
+        <li><strong>Unity 小游戏</strong>：C# 写游戏逻辑；若要做「关卡/剧情脚本」可嵌 Lua（如 xLua）或 Unity 自带的 ScriptableObject/数据驱动。</li>
+        <li><strong>手游/引擎支持 Mod</strong>：常见用 Lua 做脚本层，主程序用 C++/C# 调 Lua。</li>
+        <li><strong>纯剧情/关卡</strong>：可用 Yarn、Twine、或自建简单 JSON/表格 + 解释器。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2 id="structure">三、花园类小游戏常见脚本结构</h2>
+      <p>若你是<strong>自己做这款游戏</strong>，脚本通常按模块拆：</p>
+      <ul>
+        <li><strong>种植/格子</strong>：每个格子状态（空/种子/生长中/可收获）、种植时间、成熟时间。</li>
+        <li><strong>植物配置</strong>：每种植物 ID、名称、生长时长、产出数量、售价等（可用 JSON/表驱动）。</li>
+        <li><strong>时间与刷新</strong>：基于真实时间或游戏内时间，计算「是否已成熟」、每日任务重置等。</li>
+        <li><strong>任务/目标</strong>：每日任务、成就、剧情节点，用条件 + 奖励描述即可。</li>
+        <li><strong>存档</strong>：把格子状态、背包、任务进度序列化（JSON 存本地或发服务器）。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2 id="example">四、简单示例（JavaScript 网页版）</h2>
+      <p>下面是一段「格子 + 种植 + 成熟时间」的极简脚本思路，便于你改成自己的项目：</p>
+      <pre>// 植物配置表
+const PLANTS = {
+  carrot: { name: '胡萝卜', growSeconds: 60, reward: 2 },
+  flower: { name: '向日葵', growSeconds: 120, reward: 5 }
+};
+
+// 单个格子状态
+let cell = {
+  plantId: null,      // 如 'carrot'
+  plantedAt: null     // 种植时间戳（秒）
+};
+
+// 是否已成熟
+function isReady(cell) {
+  if (!cell.plantId) return false;
+  const config = PLANTS[cell.plantId];
+  const elapsed = (Date.now() / 1000) - cell.plantedAt;
+  return elapsed >= config.growSeconds;
+}
+
+// 收获：清空格子并返回奖励
+function harvest(cell) {
+  if (!isReady(cell)) return 0;
+  const config = PLANTS[cell.plantId];
+  cell.plantId = null;
+  cell.plantedAt = null;
+  return config.reward;
+}</pre>
+      <p>你可以在前端用定时器或 <code>requestAnimationFrame</code> 轮询刷新显示，用 <code>localStorage</code> 或你的后端做存档。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2 id="next">五、下一步可以怎么做</h2>
+      <ul>
+        <li>若<strong>从零做网页版</strong>：先定一个「格子数据结构 + 一种植物」，实现种下 → 等时间 → 收获；再加多种植物、任务、存档。</li>
+        <li>若<strong>已有游戏要自动化</strong>：需看运行环境（浏览器用油猴/控制台、安卓用无障碍或模拟点击等），再针对 UI 元素写点击/等待逻辑。</li>
+        <li>若<strong>用 Unity/引擎</strong>：把「格子」「植物表」做成数据资产，脚本里只写「根据配置算成熟、发事件」即可。</li>
+      </ul>
+    </div>
+
+    <h2 class="replies-title">讨论回复</h2>
+    <div id="replies-container"></div>
+    <div class="reply-form">
+      <h3 style="color:var(--gold);margin-bottom:0.75rem;">添加回复</h3>
+      <div id="reply-to-bar" class="reply-to-bar" style="display:none;">回复给：<span id="reply-to-name"></span><a class="cancel-reply" id="cancel-reply">取消</a></div>
+      <label>昵称</label>
+      <input type="text" id="reply-author" placeholder="如：小明" maxlength="20">
+      <label>内容</label>
+      <textarea id="reply-content" placeholder="写下你的回复…"></textarea>
+      <button type="button" id="reply-submit">发布回复</button>
+      <p class="hint">回复会保存在本机浏览器中，仅当前设备可见。点某条回复下的「回复」可在其下方继续讨论。</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var STORAGE_KEY = 'swap_doclib_garden_world_scripts_replies';
+      var container = document.getElementById('replies-container');
+      var currentReplyToId = null;
+      function loadReplies() { try { var raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
+      function saveReply(author, body, parentId) {
+        var list = loadReplies();
+        var now = new Date();
+        var timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        list.push({ id: 't' + now.getTime(), author: author, time: timeStr, body: body, parentId: parentId || null });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      function esc(s) { return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); }
+      function renderReplies() {
+        var replies = loadReplies();
+        var byParent = {};
+        var topLevel = [];
+        replies.forEach(function (r) { if (r.parentId) { if (!byParent[r.parentId]) byParent[r.parentId] = []; byParent[r.parentId].push(r); } else topLevel.push(r); });
+        function buildNode(r, isNested) {
+          var id = r.id || ('r' + Math.random().toString(36).slice(2, 9));
+          var children = byParent[id] || [];
+          var cls = isNested ? 'reply reply-nested' : 'reply';
+          var childHtml = children.length ? children.map(function (c) { return buildNode(c, true); }).join('') : '';
+          return '<div class="' + cls + '" data-reply-id="' + id + '"><div class="reply-header"><span class="reply-author">' + esc(r.author || '匿名') + '</span><span class="reply-time">' + esc(r.time || '') + '</span></div><div class="reply-body">' + esc(r.body || '') + '</div><div class="reply-actions"><button type="button" class="reply-btn" data-reply-id="' + id + '" data-reply-name="' + esc(r.author || '匿名') + '">回复</button></div>' + (childHtml ? '<div class="reply-children">' + childHtml + '</div>' : '') + '</div>';
+        }
+        container.innerHTML = topLevel.length ? topLevel.map(function (r) { return buildNode(r, false); }).join('') : '<p class="subtitle">暂无回复，欢迎在下方添加。</p>';
+        container.querySelectorAll('.reply-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            window._replyToId = this.getAttribute('data-reply-id');
+            document.getElementById('reply-to-name').textContent = this.getAttribute('data-reply-name') || '';
+            document.getElementById('reply-to-bar').style.display = 'block';
+            document.getElementById('reply-content').focus();
+          });
+        });
+      }
+      document.getElementById('cancel-reply').addEventListener('click', function () { window._replyToId = null; document.getElementById('reply-to-bar').style.display = 'none'; });
+      document.getElementById('reply-submit').addEventListener('click', function () {
+        var author = (document.getElementById('reply-author').value || '').trim() || '匿名';
+        var content = (document.getElementById('reply-content').value || '').trim();
+        if (!content) return;
+        saveReply(author, content, window._replyToId || null);
+        document.getElementById('reply-content').value = '';
+        window._replyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+        renderReplies();
+      });
+      renderReplies();
+    })();
+  </script>
+  <script src="../reply-user-default.js"></script>
+</body>
+</html>

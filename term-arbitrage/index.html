@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>靳家庄子的标普人生 - 期限套利模拟游戏</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/term-arbitrage/styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 欢迎界面 -->
+    <section id="welcome-screen" class="screen active">
+      <a href="../" class="back-btn">← 返回</a>
+      <div class="welcome-content">
+        <div class="top-buttons-only">
+          <button id="start-btn" class="btn btn-primary">开始游戏</button>
+        </div>
+        <h1>靳家庄子的标普人生 · 期限套利模拟游戏</h1>
+        <p class="subtitle">近月 vs 远月 · 捕捉价差收敛</p>
+        <p class="intro">利用期货近远月合约的价差波动，低买高卖获取套利收益。</p>
+        
+        <div class="rules-card">
+          <h3>游戏规则</h3>
+          <ul>
+            <li><strong>价差</strong> = 远月价格 - 近月价格（正=contango，负=backwardation）</li>
+            <li><strong>买近卖远</strong>：做空价差，价差缩小时盈利</li>
+            <li><strong>卖近买远</strong>：做多价差，价差扩大时盈利</li>
+            <li>每轮市场波动，你选择开仓、加仓或平仓</li>
+            <li>20 轮后结算，目标：跑赢基准收益</li>
+          </ul>
+        </div>
+
+        <div class="input-group">
+          <label for="initial-capital">初始资金（万元）</label>
+          <input type="number" id="initial-capital" placeholder="如 100" min="10" value="100">
+        </div>
+      </div>
+    </section>
+
+    <!-- 游戏主界面 -->
+    <section id="game-screen" class="screen">
+      <a href="../" class="back-btn">← 返回</a>
+      <header class="game-header">
+        <div>
+          <span>第 <strong id="current-round">1</strong> / 20 轮</span>
+          <span class="round-date" id="round-date">Day 1</span>
+        </div>
+        <div class="capital-display">
+          <span class="label">账户权益</span>
+          <span class="value" id="total-equity">¥100.0万</span>
+          <span class="pnl" id="total-pnl"></span>
+        </div>
+      </header>
+
+      <div class="market-panel">
+        <h3>📊 合约行情</h3>
+        <div class="contracts-row">
+          <div class="contract-card near">
+            <span class="contract-name">近月 (3月)</span>
+            <span class="contract-price" id="near-price">5000</span>
+          </div>
+          <div class="contract-card spread">
+            <span class="contract-name">价差 (远-近)</span>
+            <span class="contract-price" id="spread-value">50</span>
+          </div>
+          <div class="contract-card far">
+            <span class="contract-name">远月 (6月)</span>
+            <span class="contract-price" id="far-price">5050</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="position-panel">
+        <h3>📋 当前持仓</h3>
+        <div class="position-content" id="position-content">
+          <p class="no-position" id="no-position">空仓</p>
+          <div class="position-detail" id="position-detail" style="display:none">
+            <span id="pos-direction"></span> 价差 × <span id="pos-lots"></span> 手 @ 开仓价差 <span id="pos-entry-spread"></span>
+            <br><span class="unrealized">浮动盈亏: <span id="unrealized-pnl"></span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-panel">
+        <h3>操作</h3>
+        <div class="action-buttons">
+          <button id="btn-buy-near-sell-far" class="btn btn-action" data-action="short-spread">买近卖远（做空价差）</button>
+          <button id="btn-sell-near-buy-far" class="btn btn-action" data-action="long-spread">卖近买远（做多价差）</button>
+          <button id="btn-close" class="btn btn-action secondary" data-action="close">平仓</button>
+          <button id="btn-skip" class="btn btn-action secondary" data-action="skip">观望</button>
+        </div>
+        <div class="lot-input" id="lot-input">
+          <label>手数</label>
+          <input type="number" id="lots" min="1" value="1">
+        </div>
+      </div>
+
+      <div class="history-panel">
+        <h3>📜 交易记录</h3>
+        <div class="history-list" id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- 结果界面 -->
+    <section id="result-screen" class="screen">
+      <a href="../" class="back-btn">← 返回</a>
+      <div class="result-content">
+        <div class="top-buttons-only">
+          <button id="restart-btn" class="btn btn-primary">再来一局</button>
+        </div>
+        <h1>靳家庄子的标普人生 · 🏁 游戏结束</h1>
+        <div class="result-stats">
+          <div class="result-card">
+            <h3>最终权益</h3>
+            <p class="big-number" id="final-equity">¥0</p>
+          </div>
+          <div class="result-card">
+            <h3>总收益</h3>
+            <p class="big-number" id="final-return">0%</p>
+          </div>
+          <div class="result-card">
+            <h3>总交易次数</h3>
+            <p class="big-number" id="final-trades">0</p>
+          </div>
+        </div>
+        <p class="result-msg" id="result-msg"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="/term-arbitrage/app.js"></script>
+</body>
+</html>

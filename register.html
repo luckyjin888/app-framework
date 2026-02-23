@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册 | 靳家庄子变现系统</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .login-card { max-width: 360px; margin: 4rem auto; padding: 2rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .login-card h1 { font-size: 1.35rem; margin-bottom: 0.5rem; color: var(--text-primary); }
+    .login-card .sub { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .login-card label { display: block; font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.35rem; }
+    .login-card input { width: 100%; padding: 0.65rem 0.85rem; margin-bottom: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 1rem; }
+    .login-card input:focus { outline: none; border-color: var(--accent-gold); }
+    .login-card button { width: 100%; padding: 0.75rem; background: var(--accent-gold); color: #0c0f14; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; }
+    .login-card button:hover { background: var(--accent-gold-light); }
+    .login-card .error { font-size: 0.85rem; color: #f87171; margin-top: 0.5rem; }
+    .login-card .back { display: inline-block; margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary); text-decoration: none; }
+    .login-card .back:hover { color: var(--accent-gold); }
+    .login-card .link { margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-secondary); }
+    .login-card .link a { color: var(--accent-gold); text-decoration: none; }
+    .login-card .link a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="login-card">
+      <h1>注册</h1>
+      <p class="sub">账号 2～32 位，支持字母、数字、下划线、中文；密码至少 6 位</p>
+      <form id="register-form">
+        <label for="username">账号</label>
+        <input type="text" id="username" name="username" autocomplete="username" required placeholder="请输入账号" minlength="2" maxlength="32">
+        <label for="nickname">昵称（选填，默认用账号）</label>
+        <input type="text" id="nickname" name="nickname" placeholder="显示名，如：小明" maxlength="32">
+        <label for="password">密码</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" required placeholder="至少 6 位" minlength="6">
+        <label for="password2">确认密码</label>
+        <input type="password" id="password2" name="password2" required placeholder="再输入一次密码">
+        <div class="error" id="register-error" style="display:none;"></div>
+        <button type="submit">注册并登录</button>
+      </form>
+      <p class="link">已有账号？<a href="login.html">去登录</a></p>
+      <a href="index.html" class="back">← 返回首页</a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var form = document.getElementById('register-form');
+      var errorEl = document.getElementById('register-error');
+      var apiBase = window.APP_AUTH_API || '';
+
+      function showError(msg) {
+        errorEl.textContent = msg || '';
+        errorEl.style.display = msg ? 'block' : 'none';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        showError('');
+        var username = (document.getElementById('username').value || '').trim();
+        var nickname = (document.getElementById('nickname').value || '').trim().slice(0, 32);
+        var password = document.getElementById('password').value;
+        var password2 = document.getElementById('password2').value;
+        if (username.length < 2 || username.length > 32) {
+          showError('账号长度为 2～32 个字符');
+          return;
+        }
+        if (!/^[a-zA-Z0-9_\u4e00-\u9fa5]+$/.test(username)) {
+          showError('账号仅支持字母、数字、下划线、中文');
+          return;
+        }
+        if (password.length < 6) {
+          showError('密码至少 6 位');
+          return;
+        }
+        if (password !== password2) {
+          showError('两次密码不一致');
+          return;
+        }
+        fetch(apiBase + '/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: username, password: password, nickname: nickname || undefined })
+        })
+          .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+          .then(function (result) {
+            if (result.ok && result.data.token) {
+              localStorage.setItem('app_token', result.data.token);
+              var redirect = new URLSearchParams(location.search).get('redirect');
+              redirect = redirect ? decodeURIComponent(redirect) : 'index.html';
+              location.href = redirect;
+            } else {
+              showError(result.data && result.data.message ? result.data.message : '注册失败');
+            }
+          })
+          .catch(function () {
+            showError('网络错误，请确认已启动后端服务');
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

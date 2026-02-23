@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>排版与查找说明 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../学习笔记/styles.css">
+  <style>
+    .replies-title { font-size: 1.1rem; color: var(--gold); margin: 2rem 0 1rem; }
+    .reply { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+    .reply-nested { margin-left: 1.5rem; margin-top: 0.5rem; border-left: 3px solid var(--border); padding-left: 0.75rem; }
+    .reply-children { margin-top: 0.5rem; }
+    .reply-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .reply-author { font-weight: 600; color: var(--gold); }
+    .reply-time { font-size: 0.8rem; color: var(--muted); }
+    .reply-body { color: var(--text); font-size: 0.95rem; white-space: pre-wrap; }
+    .reply-actions { margin-top: 0.5rem; }
+    .reply-btn { font-size: 0.85rem; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
+    .reply-btn:hover { color: var(--gold); }
+    .reply-to-bar { background: rgba(232,184,74,0.1); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+    .reply-to-bar span { color: var(--gold); }
+    .reply-to-bar .cancel-reply { margin-left: 0.5rem; cursor: pointer; text-decoration: underline; }
+    .reply-form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-top: 1rem; }
+    .reply-form label { display: block; margin-bottom: 0.35rem; color: var(--muted); font-size: 0.9rem; }
+    .reply-form input, .reply-form textarea { width: 100%; max-width: 480px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: inherit; }
+    .reply-form textarea { min-height: 80px; resize: vertical; }
+    .reply-form button { padding: 0.5rem 1.25rem; background: rgba(232,184,74,0.2); color: var(--gold); border: 1px solid var(--gold); border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+    .reply-form button:hover { background: rgba(232,184,74,0.3); }
+    .reply-form .hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="../学习笔记/讨论中.html">← 返回讨论中</a>
+    <a href="../" class="back-btn" style="margin-left:0.5rem">返回首页</a>
+
+    <header class="article-header">
+      <h1>排版与查找说明</h1>
+      <p class="meta">文档库 · 定稿 / 讨论中 · 按日期 / 按类别</p>
+    </header>
+
+    <div class="section">
+      <h2>一、两大状态 + 查找维度</h2>
+      <p>文档库先按<strong>状态</strong>分两类，再支持按日期、按类别查找：</p>
+      <table>
+        <thead><tr><th>状态/维度</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>定稿</strong></td><td>已成型、可对外查阅的文档。</td></tr>
+          <tr><td><strong>讨论中</strong></td><td>对话记录、头脑风暴半成品，仍在迭代中。</td></tr>
+          <tr><td><strong>按日期</strong></td><td>全部文档按发布时间或更新日期分组，如「2025年2月」，最新在前。</td></tr>
+          <tr><td><strong>按类别</strong></td><td>全部文档按内容类型分组，如「策略/网格」「使用说明」。</td></tr>
+        </tbody>
+      </table>
+      <p>定稿与讨论中<strong>分开</strong>：<a href="../学习笔记/定稿.html">定稿</a>（知识萃取成果）、<a href="../学习笔记/讨论中.html">讨论中</a>（头脑风暴, 放飞自我）。进入各自页面后再切换「按日期」「按类别」。</p>
+    </div>
+
+    <div class="section">
+      <h2>二、类别说明（主类 · 子类分级）</h2>
+      <p>类别采用<strong>主类别 + 子类别</strong>分级，配置在 <code>学习笔记/categories-data.js</code>。按类别查看时，先按主类分组，再按子类分组。</p>
+      <table>
+        <thead><tr><th>主类别</th><th>子类别（可选）</th><th>适用内容</th></tr></thead>
+        <tbody>
+          <tr><td>量化策略</td><td>策略开发需求、运营框架、总体宏观发展战略/路线图、具体细节战术、策略/网格</td><td>策略需求、路线图、战术与网格等。</td></tr>
+          <tr><td>爱情</td><td>—</td><td>情感、亲密关系相关记录与思考。</td></tr>
+          <tr><td>人际关系</td><td>—</td><td>人际、沟通、边界等。</td></tr>
+          <tr><td>读书笔记</td><td>—</td><td>读书摘要、书评、摘抄。</td></tr>
+          <tr><td>风控/需求</td><td>—</td><td>风险控制需求、风控配置与实现状态等。</td></tr>
+          <tr><td>架构与运维</td><td>—</td><td>网页架构、数据库、部署、运维相关说明。</td></tr>
+          <tr><td>使用说明</td><td>—</td><td>本站排版、查找方式、个人使用说明书等。</td></tr>
+          <tr><td>方法/模板</td><td>—</td><td>六页纸备忘录、通用方法类模板。</td></tr>
+          <tr><td>问答📱帖</td><td>—</td><td>问答、随手记、碎片整理。</td></tr>
+          <tr><td>其他</td><td>—</td><td>未单独归类的文档。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>三、排版约定</h2>
+      <ul>
+        <li>新文档放在 <code>app框架/docs/</code> 或 <code>app框架/学习笔记/</code>，以 HTML 单页形式呈现。</li>
+        <li>每条在 <code>学习笔记/notes-data.js</code> 中需填写：标题、链接、简短描述、<strong>日期</strong>、<strong>类别</strong>、<strong>status</strong>（<code>定稿</code> 或 <code>讨论中</code>）。</li>
+        <li>新增文档时，在 <code>notes-data.js</code> 的数组中增加一条，即可出现在对应页面（定稿页或讨论中页）及该页的「按日期」「按类别」视图中。</li>
+        <li><strong>帖子类页面</strong>（如风险控制需求说明书）：每条回复下方有「回复」按钮，点击后可在该条下方继续回复（楼中楼），回复保存在本机浏览器；别人在同一台设备打开时可以看到并继续在该回复下讨论。</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>四、如何新增一条笔记</h2>
+      <p>编辑 <code>app框架/学习笔记/notes-data.js</code>，在数组中追加一项，例如：</p>
+      <pre class="code">{
+  title: '文档标题',
+  href: '../docs/文档文件名.html',
+  desc: '一两句描述，用于列表展示。',
+  date: '2025-02-23',
+  category: '策略/网格',
+  status: '定稿'   // 或 '讨论中'
+}</pre>
+      <p>保存后刷新定稿页或讨论中页，新文档会出现在对应列表及按日期、按类别视图中。</p>
+    </div>
+    <h2 class="replies-title">讨论回复</h2>
+    <div id="replies-container"></div>
+    <div class="reply-form">
+      <h3 style="color:var(--gold);margin-bottom:0.75rem;">添加回复</h3>
+      <div id="reply-to-bar" class="reply-to-bar" style="display:none;">回复给：<span id="reply-to-name"></span><a class="cancel-reply" id="cancel-reply">取消</a></div>
+      <label>昵称</label>
+      <input type="text" id="reply-author" placeholder="如：小明" maxlength="20">
+      <label>内容</label>
+      <textarea id="reply-content" placeholder="写下你的回复…"></textarea>
+      <button type="button" id="reply-submit">发布回复</button>
+      <p class="hint">回复会保存在本机浏览器中，仅当前设备可见。点某条回复下的「回复」可在其下方继续讨论。</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var STORAGE_KEY = 'swap_layout_find_replies';
+      var container = document.getElementById('replies-container');
+      function loadReplies() { try { var raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
+      function saveReply(author, body, parentId) {
+        var list = loadReplies();
+        var now = new Date();
+        var timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        list.push({ id: 't' + now.getTime(), author: author, time: timeStr, body: body, parentId: parentId || null });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      function esc(s) { return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); }
+      function renderReplies() {
+        var replies = loadReplies();
+        var byParent = {};
+        var topLevel = [];
+        replies.forEach(function (r) { if (r.parentId) { if (!byParent[r.parentId]) byParent[r.parentId] = []; byParent[r.parentId].push(r); } else topLevel.push(r); });
+        function buildNode(r, isNested) {
+          var id = r.id || ('r' + Math.random().toString(36).slice(2, 9));
+          var children = byParent[id] || [];
+          var cls = isNested ? 'reply reply-nested' : 'reply';
+          var childHtml = children.length ? children.map(function (c) { return buildNode(c, true); }).join('') : '';
+          return '<div class="' + cls + '" data-reply-id="' + id + '"><div class="reply-header"><span class="reply-author">' + esc(r.author || '匿名') + '</span><span class="reply-time">' + esc(r.time || '') + '</span></div><div class="reply-body">' + esc(r.body || '') + '</div><div class="reply-actions"><button type="button" class="reply-btn" data-reply-id="' + id + '" data-reply-name="' + esc(r.author || '匿名') + '">回复</button></div>' + (childHtml ? '<div class="reply-children">' + childHtml + '</div>' : '') + '</div>';
+        }
+        container.innerHTML = topLevel.length ? topLevel.map(function (r) { return buildNode(r, false); }).join('') : '<p class="subtitle">暂无回复，欢迎在下方添加。</p>';
+        container.querySelectorAll('.reply-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            window._replyToId = this.getAttribute('data-reply-id');
+            document.getElementById('reply-to-name').textContent = this.getAttribute('data-reply-name') || '';
+            document.getElementById('reply-to-bar').style.display = 'block';
+            document.getElementById('reply-content').focus();
+          });
+        });
+      }
+      document.getElementById('cancel-reply').addEventListener('click', function () { window._replyToId = null; document.getElementById('reply-to-bar').style.display = 'none'; });
+      document.getElementById('reply-submit').addEventListener('click', function () {
+        var author = (document.getElementById('reply-author').value || '').trim() || '匿名';
+        var content = (document.getElementById('reply-content').value || '').trim();
+        if (!content) return;
+        saveReply(author, content, window._replyToId || null);
+        document.getElementById('reply-content').value = '';
+        window._replyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+        renderReplies();
+      });
+      renderReplies();
+    })();
+  </script>
+  <script src="../reply-user-default.js"></script>
+</body>
+</html>

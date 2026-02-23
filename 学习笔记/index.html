@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文档库 | 靳家庄子变现系统</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .doc-lib-cards { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+    .doc-lib-cards a {
+      display: block;
+      padding: 1.25rem 1.5rem;
+      min-width: 200px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: inherit;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .doc-lib-cards a:hover { border-color: var(--gold); background: rgba(232,184,74,0.08); }
+    .doc-lib-new-post { display: inline-block; padding: 0.5rem 1rem; background: var(--gold); color: #1a1a1a; border-radius: 8px; font-weight: 600; text-decoration: none; }
+    .doc-lib-new-post:hover { opacity: 0.9; }
+    .doc-lib-cards a h2 { margin: 0 0 0.35rem 0; font-size: 1.1rem; }
+    .doc-lib-cards a .sub { font-size: 0.9rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="../" class="back-btn">← 返回首页</a>
+    <header class="notes-header">
+      <h1>文档库</h1>
+      <p class="subtitle">定稿与讨论中分开，各看各的。</p>
+    </header>
+    <p style="margin-bottom:1rem;"><a href="新帖.html" class="doc-lib-new-post">＋ 开新帖</a></p>
+    <div class="doc-lib-cards">
+      <a href="定稿.html">
+        <h2>定稿</h2>
+        <p class="sub">知识萃取成果</p>
+      </a>
+      <a href="讨论中.html">
+        <h2>讨论中</h2>
+        <p class="sub">头脑风暴, 放飞自我</p>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

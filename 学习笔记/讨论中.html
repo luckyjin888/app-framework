@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>讨论中 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/学习笔记/styles.css">
+  <style>
+    .view-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .view-tabs button { padding: 0.5rem 1rem; font-size: 0.95rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+    .view-tabs button:hover { color: var(--text); border-color: var(--gold); }
+    .view-tabs button.active { background: rgba(232,184,74,0.12); color: var(--gold); border-color: var(--gold); }
+    .notes-by-date .date-group { margin-bottom: 1.75rem; }
+    .notes-by-date .date-group-title { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.75rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border); }
+    .notes-by-category .category-group { margin-bottom: 1.75rem; }
+    .notes-by-category .category-group-title { font-size: 1rem; color: var(--gold); margin-bottom: 0.75rem; }
+    .notes-list .meta { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .notes-list .meta span { margin-right: 0.75rem; }
+    .notes-list-item-with-action { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .notes-list-item-with-action a { flex: 1; min-width: 0; }
+    .item-action { flex-shrink: 0; }
+    .btn-to-final { padding: 0.25rem 0.6rem; font-size: 0.8rem; background: rgba(232,184,74,0.2); color: var(--gold); border: 1px solid var(--gold); border-radius: 6px; cursor: pointer; }
+    .btn-to-final:hover { background: rgba(232,184,74,0.35); }
+    .badge-promoted { font-size: 0.75rem; color: var(--muted); padding: 0.2rem 0.5rem; background: var(--border); border-radius: 4px; }
+    .btn-new-post { padding: 0.5rem 1rem; background: var(--gold); color: #1a1a1a; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; margin-bottom: 1rem; }
+    .btn-new-post:hover { opacity: 0.9; }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="index.html" class="back-btn">← 文档库</a>
+    <a href="../" class="back-btn" style="margin-left:0.5rem">返回首页</a>
+    <a href="#" id="logout-btn" class="back-btn" style="margin-left:0.5rem">登出</a>
+    <header class="notes-header">
+      <h1>讨论中</h1>
+      <p class="subtitle">头脑风暴, 放飞自我</p>
+    </header>
+    <a href="新帖.html?from=讨论中" class="btn-new-post">＋ 开新帖</a>
+    <div class="view-tabs" role="tablist">
+      <button type="button" class="active" data-view="date" aria-selected="true">按日期</button>
+      <button type="button" data-view="category" aria-selected="false">按类别</button>
+    </div>
+    <div id="view-by-date" class="view-panel active">
+      <div class="notes-by-date" id="notes-by-date"></div>
+    </div>
+    <div id="view-by-category" class="view-panel">
+      <div class="notes-by-category" id="notes-by-category"></div>
+    </div>
+  </div>
+  <script src="/auth-check.js"></script>
+  <script src="/学习笔记/notes-data.js"></script>
+  <script src="/学习笔记/doclib-local.js"></script>
+  <script src="/学习笔记/notes-render.js"></script>
+  <script>
+    (function () {
+      var promoted = window.docLibLocal ? window.docLibLocal.getPromoted() : [];
+      var userPosts = window.docLibLocal ? window.docLibLocal.getUserPosts() : [];
+      var notesData = (typeof window.notesData !== 'undefined' && Array.isArray(window.notesData)) ? window.notesData : [];
+      var notesFromData = notesData.filter(function (n) { return (n.status || '讨论中') === '讨论中'; });
+      var notesFromUser = (userPosts || []).filter(function (n) { return (n.status || '讨论中') === '讨论中'; });
+      var notes = notesFromData.concat(notesFromUser);
+
+      function getActionHtml(n) {
+        var href = (n && n.href) || '';
+        if (promoted.indexOf(href) !== -1) return '<span class="badge-promoted">已转入定稿</span>';
+        return '<button type="button" class="btn-to-final" data-href="' + (href.replace(/"/g, '&quot;')) + '">转入定稿</button>';
+      }
+      function setEmptyMessage(id, msg) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = '<p class="subtitle">' + (msg || '暂无。') + '</p>';
+      }
+      function render() {
+        promoted = window.docLibLocal ? window.docLibLocal.getPromoted() : [];
+        userPosts = window.docLibLocal ? window.docLibLocal.getUserPosts() : [];
+        notesData = (typeof window.notesData !== 'undefined' && Array.isArray(window.notesData)) ? window.notesData : [];
+        notesFromData = notesData.filter(function (n) { return (n.status || '讨论中') === '讨论中'; });
+        notesFromUser = (userPosts || []).filter(function (n) { return (n.status || '讨论中') === '讨论中'; });
+        notes = notesFromData.concat(notesFromUser);
+
+        if (typeof window.notesRender === 'undefined') {
+          setEmptyMessage('notes-by-date', '渲染脚本未加载，请刷新页面或检查 notes-render.js。');
+          setEmptyMessage('notes-by-category', '渲染脚本未加载，请刷新页面或检查 notes-render.js。');
+          return;
+        }
+        if (notes.length === 0) {
+          var hint = (typeof window.notesData === 'undefined') ? '（若本应看到帖子，请确认 notes-data.js 已与本页同路径加载）' : '';
+          setEmptyMessage('notes-by-date', '暂无讨论中的帖子，可点击「＋ 开新帖」添加。' + hint);
+          setEmptyMessage('notes-by-category', '暂无讨论中的帖子，可点击「＋ 开新帖」添加。' + hint);
+          return;
+        }
+        try {
+          window.notesRender.renderByDateWithAction(notes, 'notes-by-date', getActionHtml);
+        } catch (err) {
+          setEmptyMessage('notes-by-date', '按日期列表加载异常，请刷新重试。');
+          console.error('讨论中 renderByDate:', err);
+        }
+        try {
+          window.notesRender.renderByCategoryWithAction(notes, 'notes-by-category', getActionHtml);
+        } catch (err) {
+          setEmptyMessage('notes-by-category', '按类别列表加载异常，请刷新重试。');
+          console.error('讨论中 renderByCategory:', err);
+        }
+      }
+      render();
+
+      document.getElementById('view-by-date').addEventListener('click', function (e) {
+        var btn = e.target.closest('.btn-to-final');
+        if (btn && btn.dataset.href) {
+          window.docLibLocal.addPromoted(btn.dataset.href);
+          render();
+        }
+      });
+      document.getElementById('view-by-category').addEventListener('click', function (e) {
+        var btn = e.target.closest('.btn-to-final');
+        if (btn && btn.dataset.href) {
+          window.docLibLocal.addPromoted(btn.dataset.href);
+          render();
+        }
+      });
+
+      function switchView(view) {
+        document.querySelectorAll('.view-tabs button').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-view') === view);
+          btn.setAttribute('aria-selected', btn.getAttribute('data-view') === view ? 'true' : 'false');
+        });
+        document.getElementById('view-by-date').classList.toggle('active', view === 'date');
+        document.getElementById('view-by-category').classList.toggle('active', view === 'category');
+      }
+      document.querySelectorAll('.view-tabs button').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchView(this.getAttribute('data-view')); });
+      });
+      var logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          var apiBase = window.APP_AUTH_API || '';
+          fetch(apiBase + '/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('app_token') || '') } }).catch(function () {});
+          localStorage.removeItem('app_token');
+          location.href = '../login.html';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

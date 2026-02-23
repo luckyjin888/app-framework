@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>开新帖 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 0.35rem; font-size: 0.9rem; color: var(--muted); }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; max-width: 400px; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text); }
+    .form-group textarea { min-height: 120px; resize: vertical; }
+    .btn-submit { padding: 0.5rem 1.25rem; background: var(--gold); color: #1a1a1a; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .btn-submit:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="index.html" class="back-btn">← 文档库</a>
+    <header class="notes-header">
+      <h1>开新帖</h1>
+      <p class="subtitle">新帖默认出现在讨论中，可稍后在定稿页开新帖并选定稿。</p>
+    </header>
+    <form id="new-post-form">
+      <div class="form-group">
+        <label for="title">标题 *</label>
+        <input type="text" id="title" name="title" required placeholder="帖子标题">
+      </div>
+      <div class="form-group">
+        <label for="desc">简短描述（列表用）</label>
+        <input type="text" id="desc" name="desc" placeholder="一两句描述">
+      </div>
+      <div class="form-group">
+        <label for="category">类别</label>
+        <select id="category" name="category">
+          <option value="问答📱帖">问答📱帖</option>
+          <option value="策略/网格">策略/网格</option>
+          <option value="风控/需求">风控/需求</option>
+          <option value="架构与运维">架构与运维</option>
+          <option value="使用说明">使用说明</option>
+          <option value="其他" selected>其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="status">状态</label>
+        <select id="status" name="status">
+          <option value="讨论中">讨论中</option>
+          <option value="定稿">定稿</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="body">正文（可选）</label>
+        <textarea id="body" name="body" placeholder="支持多行，纯文本。"></textarea>
+      </div>
+      <button type="submit" class="btn-submit">发布</button>
+    </form>
+  </div>
+  <script src="doclib-local.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var from = params.get('from');
+      if (from === '定稿') {
+        document.getElementById('status').value = '定稿';
+      } else {
+        document.getElementById('status').value = '讨论中';
+      }
+      document.getElementById('new-post-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var title = document.getElementById('title').value.trim();
+        if (!title) return;
+        var post = {
+          title: title,
+          desc: document.getElementById('desc').value.trim() || title,
+          category: document.getElementById('category').value,
+          status: document.getElementById('status').value,
+          body: document.getElementById('body').value
+        };
+        window.docLibLocal.addUserPost(post);
+        if (post.status === '定稿') location.href = '定稿.html';
+        else location.href = '讨论中.html';
+      });
+    })();
+  </script>
+</body>
+</html>

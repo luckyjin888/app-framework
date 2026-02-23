@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>亚马逊六页纸备忘录模板 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../学习笔记/styles.css">
+  <style>
+    .reply-block { margin-bottom: 1.5rem; }
+    .reply-block h2 { color: var(--gold); font-size: 1.15rem; margin-bottom: 0.5rem; }
+    .reply-block .page-tag { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .template-placeholder { background: rgba(232,184,74,0.08); border-left: 3px solid var(--gold); padding: 0.75rem 1rem; margin: 0.5rem 0; font-size: 0.9rem; color: var(--muted); }
+    .post-body table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }
+    .post-body th, .post-body td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
+    .post-body th { background: rgba(232,184,74,0.1); color: var(--gold); }
+    .tip { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
+    .replies-title { font-size: 1.1rem; color: var(--gold); margin: 2rem 0 1rem; }
+    .reply { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+    .reply-nested { margin-left: 1.5rem; margin-top: 0.5rem; border-left: 3px solid var(--border); padding-left: 0.75rem; }
+    .reply-children { margin-top: 0.5rem; }
+    .reply-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .reply-author { font-weight: 600; color: var(--gold); }
+    .reply-time { font-size: 0.8rem; color: var(--muted); }
+    .reply-body { color: var(--text); font-size: 0.95rem; white-space: pre-wrap; }
+    .reply-actions { margin-top: 0.5rem; }
+    .reply-btn { font-size: 0.85rem; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
+    .reply-btn:hover { color: var(--gold); }
+    .reply-to-bar { background: rgba(232,184,74,0.1); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+    .reply-to-bar span { color: var(--gold); }
+    .reply-to-bar .cancel-reply { margin-left: 0.5rem; cursor: pointer; text-decoration: underline; }
+    .reply-form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-top: 1rem; }
+    .reply-form label { display: block; margin-bottom: 0.35rem; color: var(--muted); font-size: 0.9rem; }
+    .reply-form input, .reply-form textarea { width: 100%; max-width: 480px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: inherit; }
+    .reply-form textarea { min-height: 80px; resize: vertical; }
+    .reply-form button { padding: 0.5rem 1.25rem; background: rgba(232,184,74,0.2); color: var(--gold); border: 1px solid var(--gold); border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+    .reply-form button:hover { background: rgba(232,184,74,0.3); }
+    .reply-form .hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="../学习笔记/讨论中.html">← 返回讨论中</a>
+    <a href="../" class="back-btn" style="margin-left:0.5rem">返回首页</a>
+
+    <header class="article-header">
+      <h1>亚马逊六页纸备忘录模板</h1>
+      <p class="meta">讨论中 · 方法/模板 · 提案与决策用叙事备忘录</p>
+    </header>
+
+    <div class="section reply-block">
+      <h2>什么是六页纸备忘录</h2>
+      <p>亚马逊自 2004 年起在内部用<strong>六页纸叙事备忘录</strong>替代 PPT 做重大决策：会前所有人先静默阅读备忘录，再讨论。格式强制把背景、目标、原则、现状、教训和战略写清楚，避免用幻灯片「糊弄」过去。</p>
+      <ul>
+        <li><strong>正文严格控制在约 6 页</strong>，附录页数不限。</li>
+        <li>用<strong>完整句子和段落</strong>，不用 bullet 堆砌。</li>
+        <li>适合：新产品/新项目立项、战略方向、资源投入、组织与流程变革等需要「做决定」的场景。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2>结构总览</h2>
+      <table>
+        <thead><tr><th>部分</th><th>建议篇幅</th><th>核心问题</th></tr></thead>
+        <tbody>
+          <tr><td>1. 引言</td><td>约 0.5～1 页</td><td>在讲什么、为什么重要、需要什么决策</td></tr>
+          <tr><td>2. 目标</td><td>约 0.5 页</td><td>成功长什么样、如何度量、何时达成</td></tr>
+          <tr><td>3. 原则（Tenets）</td><td>约 0.5 页</td><td>不可妥协的指导原则</td></tr>
+          <tr><td>4. 业务/现状</td><td>约 1 页</td><td>当前数据、执行情况、与目标的差距</td></tr>
+          <tr><td>5. 经验教训</td><td>约 0.5～1 页</td><td>过去做了什么、什么有效、什么无效</td></tr>
+          <tr><td>6. 战略与优先级</td><td>约 2～3 页</td><td>具体行动、时间线、责任归属</td></tr>
+          <tr><td>附录</td><td>不限</td><td>详细数据、图表、支撑材料</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <span class="page-tag">第 1 页（约 0.5～1 页）</span>
+      <h2>一、引言（Introduction）</h2>
+      <p><strong>要回答：</strong>这份备忘录关于什么？为什么现在要讨论？需要与会者做出什么决定？</p>
+      <div class="template-placeholder">
+        <strong>【在此填写】</strong><br>
+        背景：简要说明业务/产品/项目的背景与缘起。<br>
+        目的：本备忘录旨在……（例如：申请立项 / 申请预算 / 确定 Q3 战略重点）。<br>
+        决策请求：请与会者就……做出决定（例如：是否批准预算、是否采纳方案 A/B）。
+      </div>
+      <p class="tip">提示：第一段就要让读者知道「读完后要干嘛」。</p>
+    </div>
+
+    <div class="section reply-block">
+      <span class="page-tag">第 2 页（约 0.5 页）</span>
+      <h2>二、目标（Goals）</h2>
+      <p><strong>要回答：</strong>成功是什么？用可衡量的指标和截止时间表达，最好符合 SMART（具体、可衡量、可达成、相关、有时限）。</p>
+      <div class="template-placeholder">
+        <strong>【在此填写】</strong><br>
+        基线指标：当前关键指标是多少（如 DAU、收入、转化率）。<br>
+        目标指标：在何时（如 6 个月后）达到多少。<br>
+        可选：2～3 个关键结果（Key Results），便于后续复盘。
+      </div>
+      <p class="tip">提示：避免模糊的「做大做强」，要写「到 Q4 末 DAU 从 X 提升到 Y」这类可验证的表述。</p>
+    </div>
+
+    <div class="section reply-block">
+      <span class="page-tag">约 0.5 页</span>
+      <h2>三、原则（Tenets）</h2>
+      <p><strong>要回答：</strong>在做决策和取舍时，我们坚持什么？这些原则在后续「战略与优先级」里会用来解释为什么选 A 不选 B。</p>
+      <div class="template-placeholder">
+        <strong>【在此填写】</strong><br>
+        列出 3～5 条指导原则，每条一两句话。例如：<br>
+        • 用户隐私与数据安全优先于短期变现。<br>
+        • 先验证假设再规模化投入。<br>
+        • 跨团队协作以单线程负责人（Single-threaded owner）为接口。
+      </div>
+      <p class="tip">提示：Tenets 是「即使短期吃亏也要守」的底线，不是口号。</p>
+    </div>
+
+    <div class="section reply-block">
+      <span class="page-tag">约 1 页</span>
+      <h2>四、业务/现状（State of the Business）</h2>
+      <p><strong>要回答：</strong>当前真实情况如何？用数据说明执行进展、与目标的差距、主要瓶颈或风险。</p>
+      <div class="template-placeholder">
+        <strong>【在此填写】</strong><br>
+        数据概览：核心指标现状、趋势（同比/环比）。<br>
+        执行情况：已完成的里程碑、进行中的工作、延迟或未达预期的部分。<br>
+        差距与原因：离目标还差多少、主要原因分析（资源、优先级、外部环境等）。
+      </div>
+      <p class="tip">提示：诚实写现状，后续「经验教训」和「战略」才有说服力。详细图表可放附录。</p>
+    </div>
+
+    <div class="section reply-block">
+      <span class="page-tag">约 0.5～1 页</span>
+      <h2>五、经验教训（Lessons Learned）</h2>
+      <p><strong>要回答：</strong>我们或行业过去做过什么？什么有效、什么无效？用结果和指标支撑，避免泛泛而谈。</p>
+      <div class="template-placeholder">
+        <strong>【在此填写】</strong><br>
+        过去举措：例如上一代产品、试点项目、竞品做法。<br>
+        有效：哪些做法带来了可衡量的改善（附简要数据）。<br>
+        无效：哪些假设被证伪、哪些投入未达预期，以及原因简述。
+      </div>
+      <p class="tip">提示：这部分为下一部分的「战略选择」提供依据，说明「为什么这次我们会不同」或「我们会延续什么」。</p>
+    </div>
+
+    <div class="section reply-block">
+      <span class="page-tag">约 2～3 页（核心）</span>
+      <h2>六、战略与优先级（Strategic Priorities）</h2>
+      <p><strong>要回答：</strong>具体要做什么、谁来做、什么时候完成？按优先级排列，与「目标」和「原则」对齐。</p>
+      <div class="template-placeholder">
+        <strong>【在此填写】</strong><br>
+        战略方向：用 1～2 段概括整体策略（例如：聚焦 X 市场、通过 Y 能力实现 Z 目标）。<br>
+        优先级 1：具体举措、负责人、时间线、成功标准。<br>
+        优先级 2：同上。<br>
+        优先级 3（及更多）：同上。<br>
+        资源需求：需要多少预算/人力/跨部门支持；如有多个方案，说明推荐方案及理由。
+      </div>
+      <p class="tip">提示：这是决策者最关心的部分，要可执行、可追踪。大段细节可放到附录。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>附录（Appendix）</h2>
+      <p>正文保持 6 页内，详细数据、长表格、图表、竞品分析、技术方案等放在附录，按需引用（如「见附录 A」）。页数不限。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>使用建议</h2>
+      <ul>
+        <li><strong>先写草稿再压缩：</strong>先按上述结构写全，再删到约 6 页，保留最有力的论据。</li>
+        <li><strong>会前发放、会前阅读：</strong>会议开始时留 15～20 分钟默读，再讨论，避免「边听边翻」。</li>
+        <li><strong>一页一主题：</strong>每页一个清晰主题，便于讨论时引用「第 3 页的原则 2」。</li>
+        <li><strong>用叙事而非要点堆砌：</strong>完整段落比 bullet 更能暴露逻辑漏洞，也便于审稿。</li>
+      </ul>
+    </div>
+
+    <h2 class="replies-title">讨论回复</h2>
+    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;">可针对某一节（如「目标」或「战略优先级」）在下方追加回复，便于逐段讨论和迭代。</p>
+    <div id="replies-container"></div>
+    <div class="reply-form">
+      <h3 style="color:var(--gold);margin-bottom:0.75rem;">添加回复</h3>
+      <div id="reply-to-bar" class="reply-to-bar" style="display:none;">回复给：<span id="reply-to-name"></span><a class="cancel-reply" id="cancel-reply">取消</a></div>
+      <label>昵称</label>
+      <input type="text" id="reply-author" placeholder="如：小明" maxlength="20">
+      <label>内容</label>
+      <textarea id="reply-content" placeholder="写下你的回复…"></textarea>
+      <button type="button" id="reply-submit">发布回复</button>
+      <p class="hint">回复会保存在本机浏览器中，仅当前设备可见。点某条回复下的「回复」可在其下方继续讨论。</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'swap_six_pager_memo_replies';
+      var container = document.getElementById('replies-container');
+      var currentReplyToId = null;
+      function loadReplies() {
+        var local = [];
+        try { var raw = localStorage.getItem(STORAGE_KEY); if (raw) local = JSON.parse(raw); } catch (e) {}
+        local.forEach(function (r, i) { if (!r.id) r.id = 'legacy-' + i; });
+        return local;
+      }
+      function saveReply(author, body, parentId) {
+        var list = loadReplies();
+        var now = new Date();
+        var timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        var id = 't' + now.getTime();
+        list.push({ id: id, author: author, time: timeStr, body: body, parentId: parentId || null });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      function esc(s) {
+        return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+      }
+      function buildNode(r, isNested) {
+        var replies = loadReplies();
+        var byParent = {};
+        replies.forEach(function (x) {
+          var pid = x.parentId || null;
+          if (!pid) return;
+          if (!byParent[pid]) byParent[pid] = []; byParent[pid].push(x);
+        });
+        var id = r.id || ('r' + Math.random().toString(36).slice(2, 9));
+        var children = byParent[id] || [];
+        var cls = isNested ? 'reply reply-nested' : 'reply';
+        var childHtml = children.length ? children.map(function (c) { return buildNode(c, true); }).join('') : '';
+        return '<div class="' + cls + '" data-reply-id="' + id + '"><div class="reply-header"><span class="reply-author">' + esc(r.author || '匿名') + '</span><span class="reply-time">' + esc(r.time || '') + '</span></div><div class="reply-body">' + esc(r.body || '') + '</div><div class="reply-actions"><button type="button" class="reply-btn" data-reply-id="' + id + '" data-reply-name="' + esc(r.author || '匿名') + '">回复</button></div>' + (childHtml ? '<div class="reply-children">' + childHtml + '</div>' : '') + '</div>';
+      }
+      function renderReplies() {
+        var replies = loadReplies();
+        var byParent = {};
+        var topLevel = [];
+        replies.forEach(function (r) {
+          var pid = r.parentId || null;
+          if (!pid) topLevel.push(r);
+          else { if (!byParent[pid]) byParent[pid] = []; byParent[pid].push(r); }
+        });
+        var all = topLevel.length ? topLevel.map(function (r) { return buildNode(r, false); }).join('') : '<p class="subtitle">暂无回复，欢迎在下方添加。</p>';
+        container.innerHTML = all;
+        container.querySelectorAll('.reply-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            currentReplyToId = this.getAttribute('data-reply-id');
+            document.getElementById('reply-to-name').textContent = this.getAttribute('data-reply-name') || '';
+            document.getElementById('reply-to-bar').style.display = 'block';
+            document.getElementById('reply-content').focus();
+          });
+        });
+      }
+      document.getElementById('cancel-reply').addEventListener('click', function () {
+        currentReplyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+      });
+      document.getElementById('reply-submit').addEventListener('click', function () {
+        var author = (document.getElementById('reply-author').value || '').trim() || '匿名';
+        var content = (document.getElementById('reply-content').value || '').trim();
+        if (!content) return;
+        saveReply(author, content, currentReplyToId);
+        document.getElementById('reply-content').value = '';
+        currentReplyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+        renderReplies();
+      });
+      renderReplies();
+    })();
+  </script>
+  <script src="../reply-user-default.js"></script>
+</body>
+</html>

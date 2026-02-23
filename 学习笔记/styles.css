@@ -1,0 +1,133 @@
+/* 学习笔记 - 与靳家庄子同风格 */
+
+:root {
+  --bg: #0c0f14;
+  --card: #161b24;
+  --text: #f0f4f8;
+  --muted: #8fa3bf;
+  --gold: #e8b84a;
+  --border: #2a3544;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans SC', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.app {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.back-btn {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  color: var(--gold);
+  text-decoration: none;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.back-btn:hover {
+  background: rgba(232,184,74,0.1);
+  border-color: var(--gold);
+}
+
+.notes-header {
+  margin-bottom: 2rem;
+}
+
+.notes-header h1 {
+  font-size: 1.75rem;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.notes-header .subtitle {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.notes-list {
+  list-style: none;
+}
+
+.notes-list li {
+  margin-bottom: 0.75rem;
+}
+
+.notes-list a {
+  display: block;
+  padding: 1rem 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.notes-list a:hover {
+  border-color: var(--gold);
+  background: rgba(232,184,74,0.06);
+}
+
+.notes-list .title { font-weight: 600; color: var(--gold); }
+.notes-list .desc { font-size: 0.9rem; color: var(--muted); margin-top: 0.35rem; }
+
+/* 文章页 */
+.article-header { margin-bottom: 2rem; }
+.article-header h1 { font-size: 1.5rem; color: var(--gold); margin-bottom: 0.5rem; }
+.article-header .meta { color: var(--muted); font-size: 0.9rem; }
+
+.section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.section h2 { font-size: 1.1rem; color: var(--gold); margin-bottom: 0.75rem; }
+.section h3 { font-size: 1rem; color: var(--muted); margin: 1rem 0 0.5rem; }
+.section p, .section li { color: var(--text); margin-bottom: 0.5rem; }
+.section ul { padding-left: 1.25rem; margin-bottom: 0.75rem; }
+
+.section table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+.section th, .section td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.section th { background: rgba(232,184,74,0.1); color: var(--gold); }
+.section tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+
+.section pre, .section .code {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.75rem 0;
+  white-space: pre-wrap;
+}
+
+.section strong { color: var(--gold); }
+.section code { background: var(--bg); padding: 0.2em 0.4em; border-radius: 4px; font-size: 0.9em; color: var(--muted); }
+.section hr { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }

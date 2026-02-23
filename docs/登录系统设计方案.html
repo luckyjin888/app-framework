@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录系统设计方案 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../学习笔记/styles.css">
+  <style>
+    .replies-title { font-size: 1.1rem; color: var(--gold); margin: 2rem 0 1rem; }
+    .reply { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+    .reply-nested { margin-left: 1.5rem; margin-top: 0.5rem; border-left: 3px solid var(--border); padding-left: 0.75rem; }
+    .reply-children { margin-top: 0.5rem; }
+    .reply-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .reply-author { font-weight: 600; color: var(--gold); }
+    .reply-time { font-size: 0.8rem; color: var(--muted); }
+    .reply-body { color: var(--text); font-size: 0.95rem; white-space: pre-wrap; }
+    .reply-actions { margin-top: 0.5rem; }
+    .reply-btn { font-size: 0.85rem; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
+    .reply-btn:hover { color: var(--gold); }
+    .reply-to-bar { background: rgba(232,184,74,0.1); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+    .reply-to-bar span { color: var(--gold); }
+    .reply-to-bar .cancel-reply { margin-left: 0.5rem; cursor: pointer; text-decoration: underline; }
+    .reply-form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-top: 1rem; }
+    .reply-form label { display: block; margin-bottom: 0.35rem; color: var(--muted); font-size: 0.9rem; }
+    .reply-form input, .reply-form textarea { width: 100%; max-width: 480px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: inherit; }
+    .reply-form textarea { min-height: 80px; resize: vertical; }
+    .reply-form button { padding: 0.5rem 1.25rem; background: rgba(232,184,74,0.2); color: var(--gold); border: 1px solid var(--gold); border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+    .reply-form button:hover { background: rgba(232,184,74,0.3); }
+    .reply-form .hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="../学习笔记/讨论中.html">← 返回讨论中</a>
+    <a href="../" class="back-btn" style="margin-left:0.5rem">返回首页</a>
+
+    <header class="article-header">
+      <h1>登录系统设计方案</h1>
+      <p class="meta">讨论中 · 架构与运维</p>
+    </header>
+
+    <div class="section reply-block">
+      <h2>一、目标与范围</h2>
+      <ul>
+        <li><strong>谁用</strong>：当前站点（靳家庄子变现系统 / app 框架）的访问者；可以是仅自己、小团队，或对外部分页面需登录后看。</li>
+        <li><strong>解决什么问题</strong>：区分「未登录访客」与「已登录用户」；对需要保护的页面（如文档库、定稿、开新帖）要求先登录；可选区分不同角色（如只读 / 可编辑）。</li>
+        <li><strong>边界</strong>：本方案只做「设计」，不绑定具体技术栈；实现时可先做最小可用（如单用户+固定密码），再扩展。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2>二、几种方案对比</h2>
+      <table>
+        <thead><tr><th>方案</th><th>做法</th><th>优点</th><th>缺点</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>无登录</strong></td>
+            <td>全站静态，谁都能看</td>
+            <td>零开发、零运维；适合纯公开内容</td>
+            <td>无法区分用户，无法做「仅登录可见」</td>
+          </tr>
+          <tr>
+            <td><strong>前端假登录</strong></td>
+            <td>仅在前端用 localStorage/密码框「通过即算登录」，无后端校验</td>
+            <td>实现快、无后端</td>
+            <td>密码暴露在前端，任何人打开控制台即可绕过，仅防君子不防小人</td>
+          </tr>
+          <tr>
+            <td><strong>单用户 + 后端校验</strong></td>
+            <td>一个固定账号（或少数几个），密码在后端校验，通过后发 session 或 JWT</td>
+            <td>真实校验、可保护接口与页面</td>
+            <td>需要后端服务（Node/Python/云函数等）和会话存储</td>
+          </tr>
+          <tr>
+            <td><strong>多用户 + 注册</strong></td>
+            <td>用户表、注册、登录、密码哈希（如 bcrypt）、会话</td>
+            <td>可多人使用、权限可扩展</td>
+            <td>开发与运维量最大；需要数据库与安全设计</td>
+          </tr>
+          <tr>
+            <td><strong>第三方登录</strong></td>
+            <td>微信 / Google / GitHub 等 OAuth，用其身份代替本站账号</td>
+            <td>用户免注册、体验好</td>
+            <td>依赖第三方、要申请应用与配置回调</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>三、推荐方案：分阶段</h2>
+      <p><strong>阶段 1（最小可用）</strong>：单用户 + 后端校验。</p>
+      <ul>
+        <li>一个登录页：输入账号 + 密码（或仅密码），提交到后端接口。</li>
+        <li>后端：校验通过后写 session（或发 JWT），返回成功；前端存 token 或依赖 cookie。</li>
+        <li>需要登录的页面：进入前请求一个「校验登录状态」的接口，未通过则跳转登录页。</li>
+      </ul>
+      <p><strong>阶段 2（按需）</strong>：多用户、注册、或第三方登录。</p>
+      <p>先不做注册与多用户，等真有「多人、多角色」需求再加。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>四、核心流程</h2>
+      <table>
+        <thead><tr><th>流程</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>登录</strong></td><td>用户打开登录页 → 输入账号/密码 → POST 到 /api/login（或等价）→ 后端校验 → 写 session 或返回 JWT → 前端跳转到原目标页或首页。</td></tr>
+          <tr><td><strong>登出</strong></td><td>调用 /api/logout 或前端清除 token；后端销毁 session（若用 session）。</td></tr>
+          <tr><td><strong>校验登录状态</strong></td><td>进入受保护页或调用受保护接口前：请求 /api/me 或 /api/check；未登录则 401，前端跳转登录页。</td></tr>
+          <tr><td><strong>注册（若做多用户）</strong></td><td>注册页 → 提交账号/密码/昵称等 → 后端校验唯一性、密码强度 → 写入用户表（密码必须哈希存储）→ 可选自动登录。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>五、技术要点</h2>
+      <ul>
+        <li><strong>密码</strong>：绝不明文存储；用 bcrypt / argon2 等哈希 + 盐；校验时只比哈希。</li>
+        <li><strong>会话</strong>：服务端 session（存 Redis 或内存）或无状态 JWT。JWT 需设合理过期时间，并考虑刷新 token 或「记住我」策略。</li>
+        <li><strong>前端</strong>：登录态存 cookie（HttpOnly 更安全）或 localStorage 存 token；每次请求受保护接口时带 cookie 或 Header（如 Authorization: Bearer &lt;token&gt;）。</li>
+        <li><strong>哪些页面要登录</strong>：可配置一份「需登录路由/页面列表」；未登录访问时重定向到登录页，并在登录成功后跳回原 URL。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2>六、与现有 app 框架的关系</h2>
+      <ul>
+        <li>当前站点多为<strong>静态 HTML</strong>，无后端。要做「真登录」必须引入<strong>后端服务</strong>（或云函数 + 数据库）。</li>
+        <li>可选落点：首页、文档库落地页、定稿、讨论中、开新帖等，按需设为「仅登录可见」；或仅「开新帖 / 转入定稿」等写操作需登录，阅读可匿名。</li>
+        <li>若暂时不想上后端，可做「前端假登录」仅作占位，并在设计文档中注明「非真实安全，仅用于流程演示」。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2>七、接口示意（阶段 1）</h2>
+      <pre class="code">POST /api/login
+Body: { "username": "xxx", "password": "xxx" }
+Success: 200, Set-Cookie 或 { "token": "jwt..." }
+Fail: 401
+
+GET /api/me 或 /api/check
+Header: Cookie 或 Authorization: Bearer &lt;token&gt;
+Success: 200, { "userId", "username" }
+Fail: 401
+
+POST /api/logout
+Success: 200，清除服务端 session 或前端丢弃 token</pre>
+    </div>
+
+    <div class="section reply-block">
+      <h2>八、小结</h2>
+      <p>登录系统 = <strong>身份校验</strong> + <strong>会话管理</strong> + <strong>前端路由/权限</strong>。建议先做单用户 + 后端校验的最小方案，密码哈希存储、接口与页面按需保护；多用户与第三方登录留到有明确需求再扩展。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>九、已实现（阶段 1）</h2>
+      <p>当前已按阶段 1 实现：</p>
+      <ul>
+        <li><strong>后端</strong>：<code>app框架/server/</code>，Node + Express，<code>POST /api/login</code>、<code>GET /api/me</code>、<code>POST /api/logout</code>，JWT 存 cookie 并返回 body，单用户账号密码来自环境变量。</li>
+        <li><strong>登录页</strong>：<code>app框架/login.html</code>，提交后存 token（localStorage），支持 <code>?redirect=</code> 登录后跳回。</li>
+        <li><strong>受保护页</strong>：定稿、讨论中页面引入 <code>auth-check.js</code>，未登录或 401 时跳转登录页；页内提供「登出」按钮。</li>
+      </ul>
+      <p>启动方式：<code>cd server && cp .env.example .env && 编辑 .env 后 npm install && npm start</code>，浏览器访问 http://localhost:3000。</p>
+    </div>
+
+    <h2 class="replies-title">讨论回复</h2>
+    <div id="replies-container"></div>
+    <div class="reply-form">
+      <h3 style="color:var(--gold);margin-bottom:0.75rem;">添加回复</h3>
+      <div id="reply-to-bar" class="reply-to-bar" style="display:none;">回复给：<span id="reply-to-name"></span><a class="cancel-reply" id="cancel-reply">取消</a></div>
+      <label>昵称</label>
+      <input type="text" id="reply-author" placeholder="如：小明" maxlength="20">
+      <label>内容</label>
+      <textarea id="reply-content" placeholder="写下你的回复…"></textarea>
+      <button type="button" id="reply-submit">发布回复</button>
+      <p class="hint">回复会保存在本机浏览器中，仅当前设备可见。点某条回复下的「回复」可在其下方继续讨论。</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'swap_login_design_replies';
+      var container = document.getElementById('replies-container');
+      var currentReplyToId = null;
+      var currentReplyToName = '';
+
+      function loadReplies() {
+        var local = [];
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) local = JSON.parse(raw);
+        } catch (e) {}
+        local.forEach(function (r, i) { if (!r.id) r.id = 'legacy-' + i; });
+        return local;
+      }
+
+      function saveReply(author, body, parentId) {
+        var list = loadReplies();
+        var now = new Date();
+        var timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        var id = 't' + now.getTime();
+        list.push({ id: id, author: author, time: timeStr, body: body, parentId: parentId || null });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function esc(s) {
+        return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+      }
+
+      function renderReplies() {
+        var replies = loadReplies();
+        var byParent = {};
+        var topLevel = [];
+        replies.forEach(function (r) {
+          var pid = r.parentId || null;
+          if (!pid) topLevel.push(r);
+          else { if (!byParent[pid]) byParent[pid] = []; byParent[pid].push(r); }
+        });
+        function buildNode(r, isNested) {
+          var id = r.id || ('r' + Math.random().toString(36).slice(2, 9));
+          var children = byParent[id] || [];
+          var cls = isNested ? 'reply reply-nested' : 'reply';
+          var childHtml = children.length ? children.map(function (c) { return buildNode(c, true); }).join('') : '';
+          return '<div class="' + cls + '" data-reply-id="' + id + '"><div class="reply-header"><span class="reply-author">' + esc(r.author || '匿名') + '</span><span class="reply-time">' + esc(r.time || '') + '</span></div><div class="reply-body">' + esc(r.body || '') + '</div><div class="reply-actions"><button type="button" class="reply-btn" data-reply-id="' + id + '" data-reply-name="' + esc(r.author || '匿名') + '">回复</button></div>' + (childHtml ? '<div class="reply-children">' + childHtml + '</div>' : '') + '</div>';
+        }
+        var all = topLevel.length ? topLevel.map(function (r) { return buildNode(r, false); }).join('') : '<p class="subtitle">暂无回复，欢迎在下方添加。</p>';
+        container.innerHTML = all;
+        container.querySelectorAll('.reply-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            currentReplyToId = this.getAttribute('data-reply-id');
+            currentReplyToName = this.getAttribute('data-reply-name') || '';
+            document.getElementById('reply-to-name').textContent = currentReplyToName;
+            document.getElementById('reply-to-bar').style.display = 'block';
+            document.getElementById('reply-content').focus();
+          });
+        });
+      }
+
+      document.getElementById('cancel-reply').addEventListener('click', function () {
+        currentReplyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+      });
+      document.getElementById('reply-submit').addEventListener('click', function () {
+        var author = (document.getElementById('reply-author').value || '').trim() || '匿名';
+        var content = (document.getElementById('reply-content').value || '').trim();
+        if (!content) return;
+        saveReply(author, content, currentReplyToId);
+        document.getElementById('reply-content').value = '';
+        currentReplyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+        renderReplies();
+      });
+      renderReplies();
+    })();
+  </script>
+  <script src="../reply-user-default.js"></script>
+</body>
+</html>

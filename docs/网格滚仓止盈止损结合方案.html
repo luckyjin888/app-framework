@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网格 + 滚仓浮盈加仓 + 止盈止损 结合方案</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; margin: 24px; background: #f5f5f5; max-width: 960px; margin-left: auto; margin-right: auto; }
+    h1 { font-size: 1.5rem; color: #1a1a1a; }
+    h2 { font-size: 1.2rem; margin-top: 28px; color: #333; }
+    h3 { font-size: 1rem; margin-top: 20px; color: #555; }
+    h4 { font-size: 0.95rem; margin-top: 14px; color: #666; font-weight: 600; }
+    p, li { color: #444; line-height: 1.6; }
+    .tip { background: #e3f2fd; padding: 10px 14px; border-radius: 6px; margin-bottom: 20px; font-size: 0.95rem; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-radius: 6px; overflow: hidden; }
+    th, td { border: 1px solid #e0e0e0; padding: 10px 12px; text-align: left; }
+    th { background: #f0f7ff; font-weight: 600; color: #1565c0; }
+    tr:nth-child(even) { background: #fafafa; }
+    tr:hover { background: #f0f7ff; }
+    td:first-child { font-weight: 500; color: #333; }
+    .num { text-align: right; white-space: nowrap; }
+    .section { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    nav { background: #fff; padding: 12px 20px; border-radius: 8px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    nav a { margin-right: 12px; color: #1565c0; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    pre, .code { background: #f5f5f5; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 0.9rem; border: 1px solid #e0e0e0; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    ul { padding-left: 1.2em; }
+    hr { border: none; border-top: 1px solid #e0e0e0; margin: 24px 0; }
+    .replies-title { font-size: 1.1rem; color: #1565c0; margin: 2rem 0 1rem; }
+    .reply { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+    .reply-nested { margin-left: 1.5rem; margin-top: 0.5rem; border-left: 3px solid #e0e0e0; padding-left: 0.75rem; }
+    .reply-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .reply-author { font-weight: 600; color: #1565c0; }
+    .reply-time { font-size: 0.8rem; color: #888; }
+    .reply-body { color: #444; font-size: 0.95rem; white-space: pre-wrap; }
+    .reply-actions { margin-top: 0.5rem; }
+    .reply-btn { font-size: 0.85rem; color: #888; background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
+    .reply-btn:hover { color: #1565c0; }
+    .reply-to-bar { background: #e3f2fd; border: 1px solid #e0e0e0; border-radius: 6px; padding: 0.4rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: #666; }
+    .reply-to-bar span { color: #1565c0; }
+    .reply-to-bar .cancel-reply { margin-left: 0.5rem; cursor: pointer; text-decoration: underline; }
+    .reply-form { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 1.25rem; margin-top: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .reply-form label { display: block; margin-bottom: 0.35rem; color: #666; font-size: 0.9rem; }
+    .reply-form input, .reply-form textarea { width: 100%; max-width: 480px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; color: #444; font-family: inherit; }
+    .reply-form textarea { min-height: 80px; resize: vertical; }
+    .reply-form button { padding: 0.5rem 1.25rem; background: #e3f2fd; color: #1565c0; border: 1px solid #1565c0; border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+    .reply-form button:hover { background: #bbdefb; }
+    .reply-form .hint { font-size: 0.85rem; color: #888; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="../">← 返回首页</a>
+  <a href="../学习笔记/讨论中.html">返回讨论中</a>
+  <a href="#role">一、三者角色</a>
+  <a href="#logic">二、结合逻辑</a>
+  <a href="#detail">三、具体结合</a>
+  <a href="#fields">四、扩展字段</a>
+  <a href="#example">五、配置示例</a>
+  <a href="#summary">六、小结</a>
+</nav>
+
+<div class="section" id="role">
+  <h1>网格 + 滚仓浮盈加仓 + 止盈止损 结合方案</h1>
+  <p>本文档说明如何把网格策略与滚仓浮盈加仓、止盈止损结合，便于在浏览器中查阅或部署到网上。</p>
+
+  <h2>一、三者各自角色</h2>
+  <table>
+    <thead><tr><th>模块</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><strong>网格</strong></td><td>在价格区间内按档位挂单（distance/price_diff），低买高卖或高卖低买，提供「加仓/减仓」的价位和数量结构。</td></tr>
+      <tr><td><strong>滚仓浮盈加仓</strong></td><td>当<strong>持仓浮盈</strong>达到条件时，用浮盈（或释放的保证金）在网格上<strong>加格/加量</strong>，把盈利再投入，放大趋势段收益。</td></tr>
+      <tr><td><strong>止盈止损</strong></td><td>对<strong>整体持仓</strong>设总闸：浮盈到目标止盈离场或减仓，浮亏到阈值止损平仓，防止滚仓后回撤或单边亏损失控。</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section" id="logic">
+  <h2>二、结合逻辑（推荐流程）</h2>
+  <pre>
+┌─────────────────────────────────────────────────────────────────┐
+│  网格层：按 distance / price_diff 布格，initial_grid_count 初始格数  │
+│  max_position / maxNotionalValue 限制总仓位                       │
+└───────────────────────────────┬─────────────────────────────────┘
+                                │
+        ┌───────────────────────┼───────────────────────┐
+        ▼                       ▼                       ▼
+   [价格触格]            [浮盈达到加仓条件]          [监控总浮盈/总浮亏]
+   按网格正常开平仓        浮盈加仓：                  止盈 / 止损判断
+                           • 增加格数 或               • 总浮盈 ≥ 止盈阈值 → 止盈
+                           • 每格下单量 或             • 总浮亏 ≥ 止损阈值 → 止损
+                           • 缩小 distance 再布格        (可选) 回撤止盈
+  </pre>
+  <ul>
+    <li><strong>网格</strong>：负责「在什么价位、下多少单」的底层结构。</li>
+    <li><strong>浮盈加仓</strong>：在网格之上，当浮盈达标时触发「加格/加量」，实现滚仓。</li>
+    <li><strong>止盈止损</strong>：在「整体持仓」层面做总风险控制，与是否加仓无关，始终生效。</li>
+  </ul>
+</div>
+
+<div class="section" id="detail">
+  <h2>三、具体结合方式</h2>
+
+  <h3>3.1 网格不变，浮盈加仓 = 「加格」或「加量」</h3>
+  <ul>
+    <li><strong>加格</strong>：浮盈每达到一档（如账户浮盈 +2%），就多布 N 格（在现价同向或两侧），仍按原 <code>distance</code> / <code>price_diff</code>。</li>
+    <li><strong>加量</strong>：格数不变，浮盈达标时把后续触格的 <code>order_qty</code> 按倍数放大（如 1.2x），相当于用浮盈把每格下单量滚大。</li>
+  </ul>
+  <p>可只选其一，也可同时用（例如先加格，格数到上限后再加量）。</p>
+
+  <h3>3.2 止盈：针对「当前策略总持仓」</h3>
+  <ul>
+    <li><strong>固定止盈</strong>：该 symbol 下该策略的<strong>总浮盈</strong> ≥ 设定比例（如本金的 15%）→ 全部平仓或平掉一部分（例如平 50% 锁利）。</li>
+    <li><strong>回撤止盈</strong>：记录「权益最高点」，从最高点回撤超过 X% → 触发止盈（全部平或减仓），避免利润大幅回吐。</li>
+  </ul>
+  <p>网格只负责挂单与成交，<strong>是否止盈</strong>由「总浮盈/权益回撤」决定，与具体哪一格无关。</p>
+
+  <h3>3.3 止损：同样针对「当前策略总持仓」</h3>
+  <p>该 symbol 下该策略的<strong>总浮亏</strong> ≥ 设定比例（如本金的 -8%）→ <strong>全部平仓</strong>，并可选：本周期内不再开新格（或冷却一段时间再恢复网格）。这样即使浮盈加仓把仓位滚大了，也有硬止损兜底。</p>
+
+  <h3>3.4 执行顺序建议</h3>
+  <ol>
+    <li>每次 tick / 订单回报后：先算<strong>总浮盈、总浮亏、权益</strong>。</li>
+    <li><strong>先判止盈/止损</strong>：若触发则执行平仓（和可选冷却），本轮不再做加仓逻辑。</li>
+    <li>若未触发：再判<strong>浮盈加仓</strong>，满足则加格或加量。</li>
+    <li>最后按<strong>网格逻辑</strong>正常挂单、撤单、成交。</li>
+  </ol>
+  <p>这样止盈止损优先级最高，不会被「刚加仓又爆亏」拖住。</p>
+</div>
+
+<div class="section" id="fields">
+  <h2>四、可写入 strategy_info 的扩展字段建议</h2>
+  <p>在现有网格配置（如 <code>distance</code>, <code>price_diff</code>, <code>max_position</code>, <code>reorder_price_multiple</code> 等）基础上，可增加下表字段。</p>
+  <table>
+    <thead><tr><th>字段名</th><th>类型</th><th>含义</th><th>示例</th></tr></thead>
+    <tbody>
+      <tr><td colspan="4"><strong>浮盈加仓</strong></td></tr>
+      <tr><td><code>rolling_enabled</code></td><td>string</td><td>是否开启滚仓浮盈加仓</td><td>"Y" / "N"</td></tr>
+      <tr><td><code>rolling_profit_trigger_ratio</code></td><td>number</td><td>账户浮盈达到该比例时触发加仓（相对本金或保证金）</td><td>0.02（即 2%）</td></tr>
+      <tr><td><code>rolling_add_mode</code></td><td>string</td><td>加仓方式</td><td>"add_grid"（加格）/ "add_qty"（加量）/ "both"</td></tr>
+      <tr><td><code>rolling_add_grid_count</code></td><td>number</td><td>每次触发多加的格数（add_grid 时用）</td><td>1 或 2</td></tr>
+      <tr><td><code>rolling_qty_multiple</code></td><td>number</td><td>每次触发后 order_qty 的倍数（add_qty 时用）</td><td>1.2</td></tr>
+      <tr><td><code>rolling_max_trigger_count</code></td><td>number</td><td>浮盈加仓最多触发次数，防止无限滚大</td><td>5</td></tr>
+      <tr><td colspan="4"><strong>止盈</strong></td></tr>
+      <tr><td><code>take_profit_enabled</code></td><td>string</td><td>是否开启止盈</td><td>"Y" / "N"</td></tr>
+      <tr><td><code>take_profit_ratio</code></td><td>number</td><td>总浮盈达到该比例时止盈（相对本金/保证金）</td><td>0.15（15%）</td></tr>
+      <tr><td><code>take_profit_close_ratio</code></td><td>number</td><td>止盈时平仓比例，1 = 全平</td><td>1 或 0.5</td></tr>
+      <tr><td><code>trailing_stop_enabled</code></td><td>string</td><td>是否开启回撤止盈</td><td>"Y" / "N"</td></tr>
+      <tr><td><code>trailing_stop_drawdown_ratio</code></td><td>number</td><td>从权益高点回撤超过该比例触发止盈</td><td>0.10（10%）</td></tr>
+      <tr><td colspan="4"><strong>止损</strong></td></tr>
+      <tr><td><code>stop_loss_enabled</code></td><td>string</td><td>是否开启止损</td><td>"Y" / "N"</td></tr>
+      <tr><td><code>stop_loss_ratio</code></td><td>number</td><td>总浮亏达到该比例时止损（全平）</td><td>0.08（8%）</td></tr>
+      <tr><td><code>stop_loss_cooldown_sec</code></td><td>number</td><td>止损后多少秒内不再开新仓（可选）</td><td>300</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section" id="example">
+  <h2>五、配置示例（与现有网格兼容）</h2>
+  <pre class="code">{
+  "strategyType": "grid",
+  "position_direction": "long",
+  "strategy_info": {
+    "leverage": 19,
+    "initial_grid_count": 5,
+    "order_qty": 52,
+    "gridMode": "02",
+    "distance": 0.003,
+    "price_diff": 0.003,
+    "max_position": 300,
+    "maxNotionalValue": 200,
+
+    "rolling_enabled": "Y",
+    "rolling_profit_trigger_ratio": 0.02,
+    "rolling_add_mode": "add_grid",
+    "rolling_add_grid_count": 1,
+    "rolling_max_trigger_count": 5,
+
+    "take_profit_enabled": "Y",
+    "take_profit_ratio": 0.15,
+    "take_profit_close_ratio": 1,
+    "trailing_stop_enabled": "Y",
+    "trailing_stop_drawdown_ratio": 0.10,
+
+    "stop_loss_enabled": "Y",
+    "stop_loss_ratio": 0.08,
+    "stop_loss_cooldown_sec": 300
+  }
+}</pre>
+</div>
+
+<div class="section" id="summary">
+  <h2>六、小结</h2>
+  <ul>
+    <li><strong>网格</strong>：提供价位与数量结构，负责日常挂单与成交。</li>
+    <li><strong>滚仓浮盈加仓</strong>：在浮盈达标时在网格上「加格」或「加量」，用盈利再投。</li>
+    <li><strong>止盈止损</strong>：在<strong>总持仓</strong>上按浮盈/浮亏/回撤做总闸，先于加仓判断执行。</li>
+  </ul>
+  <p>三者结合时：<strong>先判止盈止损，再判浮盈加仓，最后按网格正常跑</strong>；配置上在现有 <code>strategy_info</code> 里增加上述扩展字段即可与当前网格结构兼容。</p>
+</div>
+
+<h2 class="replies-title">讨论回复</h2>
+<div id="replies-container"></div>
+<div class="reply-form">
+  <h3 style="color:#1565c0;margin-bottom:0.75rem;">添加回复</h3>
+  <div id="reply-to-bar" class="reply-to-bar" style="display:none;">回复给：<span id="reply-to-name"></span><a class="cancel-reply" id="cancel-reply">取消</a></div>
+  <label>昵称</label>
+  <input type="text" id="reply-author" placeholder="如：小明" maxlength="20">
+  <label>内容</label>
+  <textarea id="reply-content" placeholder="写下你的回复…"></textarea>
+  <button type="button" id="reply-submit">发布回复</button>
+  <p class="hint">回复会保存在本机浏览器中，仅当前设备可见。点某条回复下的「回复」可在其下方继续讨论。</p>
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'swap_grid_roll_replies';
+  var container = document.getElementById('replies-container');
+  function loadReplies() { try { var raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
+  function saveReply(author, body, parentId) {
+    var list = loadReplies();
+    var now = new Date();
+    var timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    list.push({ id: 't' + now.getTime(), author: author, time: timeStr, body: body, parentId: parentId || null });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function esc(s) { return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); }
+  function renderReplies() {
+    var replies = loadReplies();
+    var byParent = {};
+    var topLevel = [];
+    replies.forEach(function (r) { if (r.parentId) { if (!byParent[r.parentId]) byParent[r.parentId] = []; byParent[r.parentId].push(r); } else topLevel.push(r); });
+    function buildNode(r, isNested) {
+      var id = r.id || ('r' + Math.random().toString(36).slice(2, 9));
+      var children = byParent[id] || [];
+      var cls = isNested ? 'reply reply-nested' : 'reply';
+      var childHtml = children.length ? children.map(function (c) { return buildNode(c, true); }).join('') : '';
+      return '<div class="' + cls + '" data-reply-id="' + id + '"><div class="reply-header"><span class="reply-author">' + esc(r.author || '匿名') + '</span><span class="reply-time">' + esc(r.time || '') + '</span></div><div class="reply-body">' + esc(r.body || '') + '</div><div class="reply-actions"><button type="button" class="reply-btn" data-reply-id="' + id + '" data-reply-name="' + esc(r.author || '匿名') + '">回复</button></div>' + (childHtml ? '<div class="reply-children">' + childHtml + '</div>' : '') + '</div>';
+    }
+    container.innerHTML = topLevel.length ? topLevel.map(function (r) { return buildNode(r, false); }).join('') : '<p style="color:#888;">暂无回复，欢迎在下方添加。</p>';
+    container.querySelectorAll('.reply-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window._replyToId = this.getAttribute('data-reply-id');
+        document.getElementById('reply-to-name').textContent = this.getAttribute('data-reply-name') || '';
+        document.getElementById('reply-to-bar').style.display = 'block';
+        document.getElementById('reply-content').focus();
+      });
+    });
+  }
+  document.getElementById('cancel-reply').addEventListener('click', function () { window._replyToId = null; document.getElementById('reply-to-bar').style.display = 'none'; });
+  document.getElementById('reply-submit').addEventListener('click', function () {
+    var author = (document.getElementById('reply-author').value || '').trim() || '匿名';
+    var content = (document.getElementById('reply-content').value || '').trim();
+    if (!content) return;
+    saveReply(author, content, window._replyToId || null);
+    document.getElementById('reply-content').value = '';
+    window._replyToId = null;
+    document.getElementById('reply-to-bar').style.display = 'none';
+    renderReplies();
+  });
+  renderReplies();
+})();
+</script>
+<script src="../reply-user-default.js"></script>
+</body>
+</html>

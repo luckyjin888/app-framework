@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>整份风控需求（多模块）详细范围 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../学习笔记/styles.css">
+  <style>
+    .replies-title { font-size: 1.1rem; color: var(--gold); margin: 2rem 0 1rem; }
+    .reply { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+    .reply-nested { margin-left: 1.5rem; margin-top: 0.5rem; border-left: 3px solid var(--border); padding-left: 0.75rem; }
+    .reply-children { margin-top: 0.5rem; }
+    .reply-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .reply-author { font-weight: 600; color: var(--gold); }
+    .reply-time { font-size: 0.8rem; color: var(--muted); }
+    .reply-body { color: var(--text); font-size: 0.95rem; white-space: pre-wrap; }
+    .reply-actions { margin-top: 0.5rem; }
+    .reply-btn { font-size: 0.85rem; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
+    .reply-btn:hover { color: var(--gold); }
+    .reply-to-bar { background: rgba(232,184,74,0.1); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+    .reply-to-bar span { color: var(--gold); }
+    .reply-to-bar .cancel-reply { margin-left: 0.5rem; cursor: pointer; text-decoration: underline; }
+    .reply-form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-top: 1rem; }
+    .reply-form label { display: block; margin-bottom: 0.35rem; color: var(--muted); font-size: 0.9rem; }
+    .reply-form input, .reply-form textarea { width: 100%; max-width: 480px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: inherit; }
+    .reply-form textarea { min-height: 80px; resize: vertical; }
+    .reply-form button { padding: 0.5rem 1.25rem; background: rgba(232,184,74,0.2); color: var(--gold); border: 1px solid var(--gold); border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+    .reply-form button:hover { background: rgba(232,184,74,0.3); }
+    .reply-form .hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    .post-body table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }
+    .post-body th, .post-body td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
+    .post-body th { background: rgba(232,184,74,0.1); color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="../学习笔记/讨论中.html">← 返回讨论中</a>
+    <a href="../" class="back-btn" style="margin-left:0.5rem">返回首页</a>
+
+    <header class="article-header">
+      <h1>整份风控需求（多模块）详细范围</h1>
+      <p class="meta">讨论中 · 风控/需求 · 基于《风险控制需求说明书》整理</p>
+    </header>
+
+    <div class="section reply-block">
+      <h2>一、说明</h2>
+      <p>「整份风控需求」指《风险控制需求说明书》所覆盖的<strong>一整套风控设计</strong>，包含选币、开仓约束、运行中保护、平仓与配置等多类模块，而不是某一个单点功能。本文档按模块分类整理其详细范围，便于与「超面值自动平仓」等单点文档区分。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>二、选币与参数（风控前提）</h2>
+      <table>
+        <thead><tr><th>模块</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>对冲网格选币标准</strong></td><td>五维度：24h 成交额 &gt; 5 亿 USDT、7 日振幅 10%～25%、20 日涨跌幅 &lt; 20% 或 ADX &lt; 25、|资金费率| &lt; 0.1%、OI &gt; 3 亿 USDT；满足后再考虑做网格套利。</td></tr>
+          <tr><td><strong>币种分级（Tier 1 / Tier 2）</strong></td><td>Tier 1 优先做网格套利（如 BTC/ETH/SOL/BNB/XRP）；Tier 2 高收益高风险（如 AVAX/LINK/DOGE/ADA）。</td></tr>
+          <tr><td><strong>网格间距</strong></td><td>建议 0.5%～1%；过密则手续费与 API 压力大，过疏则成交少。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>三、运行中风控机制（需求定义）</h2>
+      <table>
+        <thead><tr><th>模块</th><th>触发条件</th><th>动作</th></tr></thead>
+        <tbody>
+          <tr><td><strong>趋势检测暂停</strong></td><td>价格向上突破区间上沿约 5%；或 |资金费率| &gt; 0.2%</td><td>突破上沿 → 停止新开空头；费率异常 → 暂停该交易对策略（不新开多空，可选写暂停/平仓配置）。</td></tr>
+          <tr><td><strong>浮亏阈值保护</strong></td><td>单边浮亏 &gt; 总资金的 15%</td><td>暂停策略 + 可选自动平仓 + 写入暂停/平仓配置；平仓前先撤该方向挂单。</td></tr>
+          <tr><td><strong>资金费率异常暂停</strong></td><td>|fundingRate| &gt; 0.2%</td><td>暂停该交易对网格套利开仓（与趋势/费率模块共用「暂停策略配置」）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>四、开仓前/开仓时约束（与实现对应）</h2>
+      <table>
+        <thead><tr><th>模块</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>风险敞口控制</strong></td><td>下单前 <code>checkRiskExposure(riskExposure, position_direction, orderAmount)</code> 校验；多空敞口不超过 <code>exchangeAPIconfig.json</code> 的 riskExposure，超则本笔不下单。✅ 已实现</td></tr>
+          <tr><td><strong>资金费率参与开仓方向</strong></td><td>策略 <code>fundingRating_open=='1'</code> 时用 <code>checkFundingRate</code> 决定本周期开多还是开空（只影响方向，不负责「费率&gt;0.2% 就暂停」）。✅ 已实现</td></tr>
+          <tr><td><strong>暂停策略配置读取与生效</strong></td><td>从 <code>configFilePath.json</code> 的 riskControlStopStrategy.files 读入多文件；若当前 (strategyType, strategyId) 在集合内则本周期不执行开仓（grid/gridArbitrage/martingale/martingaleArbitrage 均受控）。✅ 已实现</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>五、平仓与执行规范</h2>
+      <table>
+        <thead><tr><th>模块</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>自动平仓（配置驱动）</strong></td><td>读 riskControlClosePosition.files（如 riskControl_close_position.json），按配置对指定 API/交易对/方向执行「只平仓、不新开」；<strong>执行前先撤该交易对、该方向所有未成交挂单，再按 close_notional / single_order_notional 平仓</strong>；支持超时撤单重挂。✅ 已实现</td></tr>
+          <tr><td><strong>通用平仓规则</strong></td><td>凡涉及平仓（自动平仓、风控平仓、浮亏减仓等），均遵守：<strong>先撤该交易对、该方向上所有挂单，再下发平仓单</strong>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>六、选币与运维支持</h2>
+      <table>
+        <thead><tr><th>模块</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>选币评分模型</strong></td><td>对标的 s 计算 hedge_grid_score(s)，0～100 分；维度包括成交额、7 日振幅、20 日涨跌幅、OI、资金费率；用于选币或人工复核，可做成独立脚本/工具。❌ 未实现</td></tr>
+          <tr><td><strong>其他风控建议</strong></td><td>单策略持仓上限、单日亏损熔断、API 限速与重试、风控日志与告警、灰度/总开关、定期恢复检查、双 API 互备、回测与模拟等（文档中作建议项）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>七、配置与优先级</h2>
+      <ul>
+        <li><strong>配置文件</strong>：configFilePath.json（各策略及风控路径）、exchangeAPIconfig.json（API 与 riskExposure）、riskControl_stop_strategy.json 等（暂停）、riskControl_close_position.json 等（平仓）；多文件由 configFilePath 引用。</li>
+        <li><strong>实施优先级</strong>：P0 资金费率&gt;0.2% 暂停、读取暂停策略配置；P1 趋势检测、自动平仓配置与执行；P2 浮亏 15% 保护、选币评分模型。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2>八、两文档详细比较</h2>
+      <p>下表对《<strong>风险控制需求说明书</strong>》与《<strong>超面值自动平仓实例推演与可行性评估</strong>》做逐维度的详细对比。</p>
+
+      <h3 style="margin-top:1rem;color:var(--muted);font-size:1rem;">8.1 定位与范围</h3>
+      <table>
+        <thead><tr><th>维度</th><th>风险控制需求说明书</th><th>超面值自动平仓实例推演与可行性评估</th></tr></thead>
+        <tbody>
+          <tr><td><strong>文档定位</strong></td><td>风控<strong>总需求</strong>与规范：选币、开仓约束、运行中保护、平仓机制、配置与优先级、已实现/未实现总览</td><td><strong>单点</strong>功能：仅「持仓面值超上限 → 自动平掉超出部分」的实例推演与可行性评估</td></tr>
+          <tr><td><strong>范围</strong></td><td>多模块（选币标准、趋势/费率/浮亏、敞口、暂停配置、自动平仓机制、选币评分、通用规则等）</td><td>单一场景：面值超限触发的减仓逻辑</td></tr>
+          <tr><td><strong>是否涉及代码实现</strong></td><td>部分涉及（与现有 exchangeAPI、策略、ProgramMain 的对应关系及实现状态）</td><td>明确说明「先不做代码实现，只做实例推演、利弊分析与可行性评分」</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:1rem;color:var(--muted);font-size:1rem;">8.2 「自动平仓」含义对比</h3>
+      <table>
+        <thead><tr><th>维度</th><th>风险控制需求说明书</th><th>超面值自动平仓文档</th></tr></thead>
+        <tbody>
+          <tr><td><strong>自动平仓指什么</strong></td><td><strong>配置驱动</strong>：按 riskControl_close_position.json 等配置，对「指定 API/交易对/方向」执行只平仓、不新开；谁平、平多少由<strong>配置或人工/其他逻辑写入</strong></td><td><strong>条件触发</strong>：当「当前持仓面值 &gt; 设定上限」时，自动平掉「当前面值 − 上限」这一部分（如 680→780 则平 100）</td></tr>
+          <tr><td><strong>触发来源</strong></td><td>人工或其它程序/模块把平仓任务写进配置文件；或由浮亏保护、趋势/费率暂停等逻辑<strong>写入平仓配置</strong>后，由统一执行层读配置并执行</td><td>策略/风控每周期读取「当前持仓面值」，与上限比较；超则本周期触发「超限平仓」流程</td></tr>
+          <tr><td><strong>执行规范</strong></td><td>先撤该交易对、该方向所有挂单，再按 close_notional / single_order_notional 平仓（与超面值文档一致）</td><td>同样遵守「先撤单再平」；平仓量 = max(0, 当前面值 − 上限)，可拆单（如 single_order_notional）</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:1rem;color:var(--muted);font-size:1rem;">8.3 配置与参数</h3>
+      <table>
+        <thead><tr><th>维度</th><th>风险控制需求说明书</th><th>超面值自动平仓文档</th></tr></thead>
+        <tbody>
+          <tr><td><strong>主要配置</strong></td><td>configFilePath.json、riskControl_close_position.json（exchangeAPI_id、symbol、trade_type、position_direction、close_position、close_notional、single_order_notional、timeout_minutes 等）、riskControl_stop_strategy.json、exchangeAPIconfig.json 等</td><td>上限来源二选一：<strong>方案 A</strong> 复用现有 maxNotionalValue；<strong>方案 B</strong> 新增独立参数（如 autoCloseNotionalCap / closeExcessAboveNotional），推荐方案 B 便于区分「开仓上限」与「超限平仓线」</td></tr>
+          <tr><td><strong>与 maxNotionalValue 的关系</strong></td><td>说明书中的自动平仓不依赖 maxNotionalValue；maxNotionalValue 在策略层用于<strong>开仓前</strong>面值检查（超过则不下单）</td><td>专门讨论：用 maxNotionalValue 同时做「开仓上限」和「超限平仓线」（方案 A），或新增参数单独做超限平仓线（方案 B）</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:1rem;color:var(--muted);font-size:1rem;">8.4 实现与落地状态</h3>
+      <table>
+        <thead><tr><th>维度</th><th>风险控制需求说明书</th><th>超面值自动平仓文档</th></tr></thead>
+        <tbody>
+          <tr><td><strong>已实现</strong></td><td>风险敞口控制、暂停策略配置读取与生效、配置驱动的自动平仓（先撤单再平、超时重挂）、资金费率参与开仓方向</td><td>文档为<strong>设计与评估</strong>，未标注实现；若落地则需在策略/风控循环中增加「当前面值 vs 上限」判断及平仓调用，并遵守说明书中的通用平仓规则</td></tr>
+          <tr><td><strong>未实现</strong></td><td>费率&gt;0.2% 自动写暂停、趋势检测突破 5% 停开空、浮亏 15% 保护、选币评分模型</td><td>超限自动平仓功能本身为待开发项；文档给出可行性评分（约 17/20）与建议（独立参数、冷却/滞后、多策略持仓归属）</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:1rem;color:var(--muted);font-size:1rem;">8.5 适用场景与关系总结</h3>
+      <table>
+        <thead><tr><th>维度</th><th>风险控制需求说明书</th><th>超面值自动平仓文档</th></tr></thead>
+        <tbody>
+          <tr><td><strong>适用场景</strong></td><td>需要了解或实现<strong>整套</strong>风控（选币、开仓约束、暂停、平仓机制、配置体系）时查阅与开发依据</td><td>需要实现「<strong>面值超限即平超出部分</strong>」这一具体功能时，做实例推演、参数设计与可行性参考</td></tr>
+          <tr><td><strong>是否重复</strong></td><td>—</td><td><strong>不重复</strong>：说明书定义通用机制与多模块；超面值文档在通用规则下针对<strong>一种</strong>触发做细化，二者互补</td></tr>
+          <tr><td><strong>阅读顺序建议</strong></td><td>先读说明书建立整体与「先撤单再平」等规范，再按需读单点文档</td><td>在已理解说明书平仓规范与配置驱动自动平仓的前提下，读超面值文档做该单点的设计与落地</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>九、与单点文档的关系</h2>
+      <p>《<strong>超面值自动平仓实例推演与可行性评估</strong>》只讲<strong>一种</strong>触发：当前持仓面值超过设定上限时自动平掉超出部分；仍遵守上述「先撤单再平」的通用规范，属于在整份风控下的<strong>单点功能设计</strong>，与本文的「多模块」范围互补、不重复。更细的逐项差异见上一节「两文档详细比较」。</p>
+    </div>
+
+    <h2 class="replies-title">讨论回复</h2>
+    <div id="replies-container"></div>
+    <div class="reply-form">
+      <h3 style="color:var(--gold);margin-bottom:0.75rem;">添加回复</h3>
+      <div id="reply-to-bar" class="reply-to-bar" style="display:none;">回复给：<span id="reply-to-name"></span><a class="cancel-reply" id="cancel-reply">取消</a></div>
+      <label>昵称</label>
+      <input type="text" id="reply-author" placeholder="如：小明" maxlength="20">
+      <label>内容</label>
+      <textarea id="reply-content" placeholder="写下你的回复…"></textarea>
+      <button type="button" id="reply-submit">发布回复</button>
+      <p class="hint">回复会保存在本机浏览器中，仅当前设备可见。点某条回复下的「回复」可在其下方继续讨论。</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'swap_fengkong_fanwei_replies';
+      var container = document.getElementById('replies-container');
+      var currentReplyToId = null;
+      function loadReplies() {
+        var local = [];
+        try { var raw = localStorage.getItem(STORAGE_KEY); if (raw) local = JSON.parse(raw); } catch (e) {}
+        local.forEach(function (r, i) { if (!r.id) r.id = 'legacy-' + i; });
+        return local;
+      }
+      function saveReply(author, body, parentId) {
+        var list = loadReplies();
+        var now = new Date();
+        var timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        var id = 't' + now.getTime();
+        list.push({ id: id, author: author, time: timeStr, body: body, parentId: parentId || null });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      function esc(s) {
+        return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+      }
+      function buildNode(r, isNested) {
+        var replies = loadReplies();
+        var byParent = {};
+        replies.forEach(function (x) {
+          var pid = x.parentId || null;
+          if (!pid) return;
+          if (!byParent[pid]) byParent[pid] = []; byParent[pid].push(x);
+        });
+        var id = r.id || ('r' + Math.random().toString(36).slice(2, 9));
+        var children = byParent[id] || [];
+        var cls = isNested ? 'reply reply-nested' : 'reply';
+        var childHtml = children.length ? children.map(function (c) { return buildNode(c, true); }).join('') : '';
+        return '<div class="' + cls + '" data-reply-id="' + id + '"><div class="reply-header"><span class="reply-author">' + esc(r.author || '匿名') + '</span><span class="reply-time">' + esc(r.time || '') + '</span></div><div class="reply-body">' + esc(r.body || '') + '</div><div class="reply-actions"><button type="button" class="reply-btn" data-reply-id="' + id + '" data-reply-name="' + esc(r.author || '匿名') + '">回复</button></div>' + (childHtml ? '<div class="reply-children">' + childHtml + '</div>' : '') + '</div>';
+      }
+      function renderReplies() {
+        var replies = loadReplies();
+        var byParent = {};
+        var topLevel = [];
+        replies.forEach(function (r) {
+          var pid = r.parentId || null;
+          if (!pid) topLevel.push(r);
+          else { if (!byParent[pid]) byParent[pid] = []; byParent[pid].push(r); }
+        });
+        var all = topLevel.length ? topLevel.map(function (r) { return buildNode(r, false); }).join('') : '<p class="subtitle">暂无回复，欢迎在下方添加。</p>';
+        container.innerHTML = all;
+        container.querySelectorAll('.reply-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            currentReplyToId = this.getAttribute('data-reply-id');
+            document.getElementById('reply-to-name').textContent = this.getAttribute('data-reply-name') || '';
+            document.getElementById('reply-to-bar').style.display = 'block';
+            document.getElementById('reply-content').focus();
+          });
+        });
+      }
+      document.getElementById('cancel-reply').addEventListener('click', function () {
+        currentReplyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+      });
+      document.getElementById('reply-submit').addEventListener('click', function () {
+        var author = (document.getElementById('reply-author').value || '').trim() || '匿名';
+        var content = (document.getElementById('reply-content').value || '').trim();
+        if (!content) return;
+        saveReply(author, content, currentReplyToId);
+        document.getElementById('reply-content').value = '';
+        currentReplyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+        renderReplies();
+      });
+      renderReplies();
+    })();
+  </script>
+  <script src="../reply-user-default.js"></script>
+</body>
+</html>

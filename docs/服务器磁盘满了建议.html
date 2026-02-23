@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>服务器磁盘满了 — 分析与建议 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../学习笔记/styles.css">
+  <style>
+    .reply-block { margin-bottom: 1.5rem; }
+    .post-body table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }
+    .post-body th, .post-body td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
+    .post-body th { background: rgba(232,184,74,0.1); color: var(--gold); }
+    pre { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.85rem; }
+    .risk { color: #e07; }
+    .safe { color: #3a7; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="../学习笔记/讨论中.html">← 返回讨论中</a>
+    <a href="../" class="back-btn" style="margin-left:0.5rem">返回首页</a>
+
+    <header class="article-header">
+      <h1>服务器磁盘满了 — 分析与建议</h1>
+      <p class="meta">讨论中 · 问答📱帖 · 磁盘占用分析与可执行清理建议</p>
+    </header>
+
+    <div class="section reply-block">
+      <h2>一、当前磁盘概况</h2>
+      <p>根分区 <code>/</code> 约 <strong class="risk">96% 已用</strong>（36G / 38G），仅剩约 1.9G，建议尽快释放空间避免服务异常。</p>
+      <table class="post-body">
+        <thead><tr><th>挂载点</th><th>总容量</th><th>已用</th><th>可用</th><th>使用率</th></tr></thead>
+        <tbody>
+          <tr><td>/</td><td>38G</td><td>36G</td><td>1.9G</td><td class="risk">96%</td></tr>
+          <tr><td>/boot</td><td>881M</td><td>117M</td><td>703M</td><td>15%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>二、占用大户（按目录）</h2>
+      <table class="post-body">
+        <thead><tr><th>路径</th><th>约占用</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>/home/ubuntu/mxn</code></td><td><strong>约 17G</strong></td><td>多份带日期的源码副本（src-*），单份 2～4.2G</td></tr>
+          <tr><td><code>/home/ubuntu/SWAP</code></td><td><strong>约 6.5G</strong></td><td>按日期/版本分的目录（20260129、20260118、1130、1227 等）</td></tr>
+          <tr><td><code>/var/log</code></td><td><strong>约 2.5G</strong></td><td>systemd journal 约 2.1G，btmp 登录失败日志约 400M</td></tr>
+          <tr><td>/usr、/var 其他</td><td>约 2G+</td><td>系统与缓存，一般不删</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>三、mxn 目录明细（17G）</h2>
+      <p>均为 <code>src-*</code> 形式的副本，单个体积大，保留一份最新即可，其余可归档或删除。</p>
+      <table class="post-body">
+        <thead><tr><th>子目录</th><th>约占用</th></tr></thead>
+        <tbody>
+          <tr><td>src-BA杠杠借币20260113-43</td><td>4.2G</td></tr>
+          <tr><td>src-20260213-43</td><td>4.2G</td></tr>
+          <tr><td>src-20260130-43</td><td>4.1G</td></tr>
+          <tr><td>src-BA杠杠借币20251110-43</td><td>2.2G</td></tr>
+          <tr><td>src-BA杠杠借币20251115-43</td><td>1.4G</td></tr>
+          <tr><td>src-BA杠杠借币20251016-43</td><td>573M</td></tr>
+        </tbody>
+      </table>
+      <p><strong>建议：</strong>确认当前在用的版本（如 <code>src-20260213-43</code>）后，将<strong>不再需要的旧副本</strong>整目录删除或打包到对象存储/其他机器，可释放约 10～15G。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>四、SWAP 目录明细（6.5G）</h2>
+      <p>按日期/版本分的目录，老版本若已不用可清理。</p>
+      <table class="post-body">
+        <thead><tr><th>子目录</th><th>约占用</th></tr></thead>
+        <tbody>
+          <tr><td>20260129</td><td>2.3G</td></tr>
+          <tr><td>20260118</td><td>1.7G</td></tr>
+          <tr><td>1130、1227、20260212、1216 等</td><td>数百 M～1G</td></tr>
+        </tbody>
+      </table>
+      <p><strong>建议：</strong>保留当前在用的版本（如 <code>20260212</code>、<code>app框架</code> 等），旧日期目录若确认无用可删除，能释放数 G。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>五、日志与系统缓存（可安全清理）</h2>
+      <ul>
+        <li><strong>systemd journal（约 2.1G）：</strong>限制保留时间并清理旧日志：
+          <pre># 只保留最近 3 天
+sudo journalctl --vacuum-time=3d
+# 或限制总大小 200M
+sudo journalctl --vacuum-size=200M</pre>
+        </li>
+        <li><strong>btmp（失败登录日志，约 400M）：</strong>可清空（不影响业务）：
+          <pre>sudo truncate -s 0 /var/log/btmp
+sudo truncate -s 0 /var/log/btmp.1</pre>
+        </li>
+        <li><strong>apt 缓存（约 36M）：</strong>
+          <pre>sudo apt-get clean</pre>
+        </li>
+        <li><strong>pip 缓存（约 63M）：</strong>
+          <pre>pip cache purge</pre>
+        </li>
+      </ul>
+      <p>仅日志与缓存部分，即可释放约 <strong>2～2.5G</strong>。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>六、建议执行顺序（优先快速见效）</h2>
+      <ol>
+        <li><strong>立刻做（安全、几分钟）：</strong>清理 journal、btmp、apt、pip 缓存 → 约 2～2.5G。</li>
+        <li><strong>确认后做：</strong>删除或迁出 <code>mxn</code> 中不需要的 <code>src-*</code> 副本 → 约 10～15G。</li>
+        <li><strong>确认后做：</strong>删除 <code>SWAP</code> 下已不用的日期目录 → 数 G。</li>
+      </ol>
+    </div>
+
+    <div class="section reply-block">
+      <h2>七、只清 log 里大文件（目录不动、运行中目录不动）</h2>
+      <p><strong>结论：</strong>大文件几乎<strong>全在各自目录的 <code>log/</code> 下面</strong>（<code>app.log.2025-xx-xx</code>、<code>gridArbitrage.log.2026-xx-xx</code>、<code>logfile_2026-xx-xx.log</code> 等按日期轮转的日志）。</p>
+      <p><strong>约定：</strong></p>
+      <ul>
+        <li>目录结构不动，只删文件。</li>
+        <li>「正在运行的目录」不删：<code>SWAP/20260212</code>、<code>mxn/src-20260213-43</code>（当前在用）——这两个下面的 log 不清理。</li>
+        <li>其余目录下的 <code>log/</code> 里，只删带日期的轮转日志（不删无日期后缀的当前日志如 <code>app.log</code>、<code>gridStrategy.log</code>）。</li>
+      </ul>
+      <p><strong>一键清理脚本：</strong>脚本在 <strong>SWAP/脚本/</strong> 下（<code>clean_logs_non_running.sh</code>），<strong>不随 app 框架部署</strong>；app 框架复盘到其他服务器时不会带上该脚本，其他机器需按本文档中的命令在本机执行，或在本机单独准备该脚本。</p>
+      <pre># 本机执行（脚本在 SWAP/脚本/，不在 app 框架内）
+bash /home/ubuntu/SWAP/脚本/clean_logs_non_running.sh</pre>
+    </div>
+
+    <div class="section reply-block">
+      <h2>八、后续预防</h2>
+      <ul>
+        <li>为 journal 做持久化限制：<code>/etc/systemd/journald.conf</code> 中设置 <code>SystemMaxUse=200M</code> 或 <code>MaxRetentionSec=3day</code>，然后 <code>sudo systemctl restart systemd-journald</code>。</li>
+        <li>新做源码副本时优先考虑：只保留 1～2 份、或放到对象存储/其他盘，避免根分区堆满。</li>
+        <li>可用 <code>df -h</code>、<code>du -sh /home/ubuntu/*</code> 定期看一眼，发现 &gt;85% 就提前清。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2>九、回复区</h2>
+      <p class="meta">可针对某一条建议回复补充或记录执行结果。</p>
+    </div>
+  </div>
+</body>
+</html>

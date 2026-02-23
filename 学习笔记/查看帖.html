@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>查看帖 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .post-body { margin-top: 1rem; white-space: pre-wrap; word-break: break-word; padding: 1rem; background: var(--card); border-radius: 8px; border: 1px solid var(--border); }
+    .post-meta { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="讨论中.html" class="back-btn">← 讨论中</a>
+    <a href="定稿.html" class="back-btn" style="margin-left:0.5rem">定稿</a>
+    <header class="article-header" id="post-header">
+      <h1 id="post-title">加载中…</h1>
+      <p class="post-meta" id="post-meta"></p>
+    </header>
+    <div class="post-body" id="post-body"></div>
+  </div>
+  <script src="doclib-local.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var id = params.get('id');
+      var posts = window.docLibLocal.getUserPosts();
+      var post = posts.filter(function (p) { return p.id === id; })[0];
+      if (!post) {
+        document.getElementById('post-title').textContent = '未找到该帖';
+        document.getElementById('post-body').textContent = '可能已被删除或 id 不正确。';
+        return;
+      }
+      document.title = post.title + ' | 查看帖';
+      document.getElementById('post-title').textContent = post.title;
+      document.getElementById('post-meta').textContent = (post.date || '') + ' · ' + (post.category || '') + ' · ' + (post.status || '');
+      document.getElementById('post-body').textContent = post.body || '（无正文）';
+    })();
+  </script>
+</body>
+</html>

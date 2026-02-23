@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网格策略（gridStrategy）完整需求文档</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; margin: 24px; background: #f5f5f5; max-width: 960px; margin-left: auto; margin-right: auto; }
+    h1 { font-size: 1.5rem; color: #1a1a1a; }
+    h2 { font-size: 1.2rem; margin-top: 28px; color: #333; }
+    h3 { font-size: 1rem; margin-top: 20px; color: #555; }
+    h4 { font-size: 0.95rem; margin-top: 14px; color: #666; font-weight: 600; }
+    p, li { color: #444; line-height: 1.6; }
+    .tip { background: #e3f2fd; padding: 10px 14px; border-radius: 6px; margin-bottom: 20px; font-size: 0.95rem; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-radius: 6px; overflow: hidden; }
+    th, td { border: 1px solid #e0e0e0; padding: 10px 12px; text-align: left; }
+    th { background: #f0f7ff; font-weight: 600; color: #1565c0; }
+    tr:nth-child(even) { background: #fafafa; }
+    tr:hover { background: #f0f7ff; }
+    td:first-child { font-weight: 500; color: #333; }
+    .num { text-align: right; white-space: nowrap; }
+    .section { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    nav { background: #fff; padding: 12px 20px; border-radius: 8px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    nav a { margin-right: 12px; color: #1565c0; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    pre, .code { background: #f5f5f5; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 0.9rem; border: 1px solid #e0e0e0; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    ul { padding-left: 1.2em; }
+    hr { border: none; border-top: 1px solid #e0e0e0; margin: 24px 0; }
+    .replies-title { font-size: 1.1rem; color: #1565c0; margin: 2rem 0 1rem; }
+    .reply { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+    .reply-nested { margin-left: 1.5rem; margin-top: 0.5rem; border-left: 3px solid #e0e0e0; padding-left: 0.75rem; }
+    .reply-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .reply-author { font-weight: 600; color: #1565c0; }
+    .reply-time { font-size: 0.8rem; color: #888; }
+    .reply-body { color: #444; font-size: 0.95rem; white-space: pre-wrap; }
+    .reply-actions { margin-top: 0.5rem; }
+    .reply-btn { font-size: 0.85rem; color: #888; background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
+    .reply-btn:hover { color: #1565c0; }
+    .reply-to-bar { background: #e3f2fd; border: 1px solid #e0e0e0; border-radius: 6px; padding: 0.4rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: #666; }
+    .reply-to-bar span { color: #1565c0; }
+    .reply-to-bar .cancel-reply { margin-left: 0.5rem; cursor: pointer; text-decoration: underline; }
+    .reply-form { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 1.25rem; margin-top: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .reply-form label { display: block; margin-bottom: 0.35rem; color: #666; font-size: 0.9rem; }
+    .reply-form input, .reply-form textarea { width: 100%; max-width: 480px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 6px; color: #444; font-family: inherit; }
+    .reply-form textarea { min-height: 80px; resize: vertical; }
+    .reply-form button { padding: 0.5rem 1.25rem; background: #e3f2fd; color: #1565c0; border: 1px solid #1565c0; border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+    .reply-form button:hover { background: #bbdefb; }
+    .reply-form .hint { font-size: 0.85rem; color: #888; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="../">← 返回首页</a>
+  <a href="../学习笔记/讨论中.html">返回讨论中</a>
+  <a href="#overview">一、策略概述</a>
+  <a href="#params">二、配置参数</a>
+  <a href="#state">三、状态与变量</a>
+  <a href="#drop">四、涨跌幅度</a>
+  <a href="#reorder-logic">涨跌幅度次数完整逻辑</a>
+  <a href="#flow">五、主流程</a>
+  <a href="#example-json">六、配置示例</a>
+  <a href="#log">七、日志排查</a>
+  <a href="#version">八、版本依赖</a>
+</nav>
+
+<div class="section" id="overview">
+  <h1>网格策略（gridStrategy）完整需求文档</h1>
+  <p>本文档基于当前代码与配置，描述网格策略的功能、参数、状态与业务流程。用浏览器打开本 HTML 即可查看全文与表格（类 Google 表格效果：边框、斑马纹、悬停高亮）。</p>
+
+  <h2>一、策略概述</h2>
+  <h3>1.1 定位</h3>
+  <ul>
+    <li><strong>名称</strong>：网格策略（gridStrategy）</li>
+    <li><strong>用途</strong>：在合约/现货上按价格网格自动挂单：先挂<strong>正向单</strong>（开仓），成交后自动挂<strong>反向单</strong>（平仓），赚取价差；支持做多（long）与做空（short）。</li>
+    <li><strong>运行方式</strong>：由主程序按间隔（如 15 秒）轮询：刷新配置 → 执行 <code>run_trade()</code>（挂正向单）→ <code>dealRecvOrder()</code>（处理订单状态）→ <code>mergeOrder()</code>（合并反向单）。</li>
+  </ul>
+
+  <h3>1.2 核心概念</h3>
+  <table>
+    <thead><tr><th>概念</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>正向单</td><td>开仓单。long 为买单，short 为卖单。</td></tr>
+      <tr><td>反向单</td><td>平仓单。long 为卖单，short 为买单。</td></tr>
+      <tr><td>网格（arrNet）</td><td>按价格区间预生成的节点数组，每节点含价格、数量、平仓价、状态、订单 ID 等。</td></tr>
+      <tr><td>汇总单</td><td>一次正向单可合并多个网格节点数量（initial_grid_count 控制合并格数）。</td></tr>
+      <tr><td>涨跌幅度/涨跌幅次数</td><td>控制下一档挂正向单的触发价，递进拉大间距，避免单边过度加仓；反向成交后次数会减回。</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>举例</strong>（设初始涨跌幅 0.003、倍数 1.2，last_trade_price=100）：</p>
+  <ul>
+    <li><strong>例 1（做多 long，价格一路跌）</strong>：次数 -1 → 下一档触发价 = 99.7；成交后次数变 0，下一档≈99.4；再成交次数变 1，下一档≈99.04。越跌，下一档要求的「再跌幅度」略变大。</li>
+    <li><strong>例 2（做空 short，价格一路涨）</strong>：次数 -1 → 下一档 100.3；次数 0 → 100.6；次数 1 → 100.96。价格越涨，下一档开空门槛依次抬高。</li>
+    <li><strong>例 3（价格回归）</strong>：做多时价格涨回，反向单陆续成交，次数会 −1；回到 -1 后下一档又按 0.3% 算，可在更近价格继续挂买单。</li>
+  </ul>
+
+  <h3>1.3 详细示例：initial_grid_count=2，单边上涨 → 并单 → 反转全部平仓（做空）</h3>
+  <p>假设<strong>做空 short</strong>、<code>initial_grid_count=2</code>、<code>drop_threshold=0.003</code>、<code>reorder_price_multiple=1.2</code>、每格数量 100、<code>price_diff=0.003</code>，last_trade_price 从 100 起。</p>
+
+  <p><strong>阶段一：单边上涨，连续三档开空并挂反向单</strong></p>
+  <table>
+    <thead><tr><th>步骤</th><th>事件</th><th>涨跌幅度次数</th><th>下一档触发价</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>卖一价 &gt; 100.3，挂第 1 笔正向单（合并格 A、B）</td><td class="num">-1</td><td class="num">100.3</td><td>1 笔卖单 200@100.3</td></tr>
+      <tr><td class="num">2</td><td>正向单成交 @100.3</td><td>—</td><td>—</td><td>为 A、B 各挂 1 笔反向买单</td></tr>
+      <tr><td class="num">3</td><td>2 笔反向单挂成功 → 并单</td><td class="num">0</td><td class="num">100.60</td><td>1 笔合并买单 200@100.27，A/B=wait</td></tr>
+      <tr><td class="num">4</td><td>卖一价 &gt; 100.6，挂第 2 笔正向单（格 C、D）</td><td class="num">0</td><td class="num">100.6</td><td>1 笔卖单 200@100.6</td></tr>
+      <tr><td class="num">5</td><td>正向单成交 @100.6，2 笔反向挂出后并单</td><td class="num">1</td><td class="num">100.96</td><td>1 笔合并买单 200@100.57</td></tr>
+      <tr><td class="num">6</td><td>卖一价 &gt; 100.96，挂第 3 笔正向单（格 E、F）</td><td class="num">1</td><td class="num">100.96</td><td>1 笔卖单 200@100.96</td></tr>
+      <tr><td class="num">7</td><td>正向单成交 @100.96，2 笔反向挂出后并单</td><td class="num">2</td><td>—</td><td>1 笔合并买单 200@100.93</td></tr>
+    </tbody>
+  </table>
+  <p>此时持仓：<strong>6 格空</strong>（A/B、C/D、E/F 各 2 格），<strong>3 笔合并反向单</strong>。</p>
+
+  <p><strong>阶段二：价格反转下跌，合并单依次成交 → 全部平仓</strong></p>
+  <table>
+    <thead><tr><th>步骤</th><th>事件</th><th>平仓格</th><th>开仓价（约）</th><th>平仓价</th><th>单格数量</th><th>单笔毛利</th></tr></thead>
+    <tbody>
+      <tr><td class="num">8</td><td>价格跌到 100.93，合并单 3 成交</td><td>E、F</td><td>100.96、100.99</td><td class="num">100.93</td><td>100、100</td><td class="num"><strong>9</strong></td></tr>
+      <tr><td class="num">9</td><td>价格跌到 100.57，合并单 2 成交</td><td>C、D</td><td>100.60、100.63</td><td class="num">100.57</td><td>100、100</td><td class="num"><strong>9</strong></td></tr>
+      <tr><td class="num">10</td><td>价格跌到 100.27，合并单 1 成交</td><td>A、B</td><td>100.30、100.33</td><td class="num">100.27</td><td>100、100</td><td class="num"><strong>9</strong></td></tr>
+    </tbody>
+  </table>
+  <p><strong>全部平仓后汇总</strong>：总毛利 = 9+9+9 = <strong>27</strong>（未扣手续费）。涨跌幅度次数由 2 回到 -1，arrNetIdlist、mergeOrders 清空。</p>
+  <p>要点：<code>initial_grid_count=2</code> 表示每档 1 笔正向单（2 格合并），成交后挂 2 笔反向单，再并成 1 笔合并单；反转后多笔合并单依次成交，每笔对应 2 格平仓。</p>
+</div>
+
+<div class="section" id="params">
+  <h2>二、配置参数（strategy_info）</h2>
+  <h3>2.1 必填参数</h3>
+  <table>
+    <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>leverage</td><td>number</td><td>杠杆倍数</td></tr>
+      <tr><td>order_qty</td><td>number</td><td>每格基准下单量（按合约/面值换算）</td></tr>
+      <tr><td>gridMode</td><td>string</td><td>网格模式：01 等差，02 等比</td></tr>
+      <tr><td>distance</td><td>number</td><td>网格间距（如 0.003）</td></tr>
+      <tr><td>priceDiffMode</td><td>string</td><td>平仓价差模式：01 等差，02 等比</td></tr>
+      <tr><td>price_diff</td><td>number</td><td>开仓价与平仓价的价差</td></tr>
+      <tr><td>drop_threshold</td><td>number</td><td>初始涨跌幅（如 0.003 = 0.3%）</td></tr>
+      <tr><td>reorder_price_multiple</td><td>number</td><td>涨跌幅倍数，当前涨跌幅 = 初始 × 倍数^次数</td></tr>
+      <tr><td>fee_rate</td><td>number</td><td>手续费率</td></tr>
+      <tr><td>max_position</td><td>number</td><td>最大仓位量</td></tr>
+      <tr><td>maxNotionalValue</td><td>number</td><td>最大面值（U）</td></tr>
+      <tr><td>maxPositionType</td><td>string</td><td>01 按币数量，02 按面值</td></tr>
+      <tr><td>min_price / max_price</td><td>number</td><td>价格区间上下限（相对 last_trade_price）</td></tr>
+      <tr><td>threshold</td><td>number</td><td>单笔利润阈值，低于此值不挂单</td></tr>
+      <tr><td>tdMode</td><td>string</td><td>逐仓 isolated / 全仓 cross</td></tr>
+      <tr><td>timeOut</td><td>number</td><td>正向单超时时间（秒）</td></tr>
+      <tr><td>MergeOrder_Proportion</td><td>number</td><td>并单距离比例（如 0.01）</td></tr>
+      <tr><td>MergeOrder_Time</td><td>number</td><td>合并单检测间隔（秒）</td></tr>
+      <tr><td>MergeOrder_ResetIdle</td><td>string</td><td>并单后是否设节点空闲：Y / N</td></tr>
+      <tr><td>InitPosition</td><td>string</td><td>是否要求先有仓位再网格：Y / N</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 可选参数（热更新）</h3>
+  <table>
+    <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>initial_grid_count</td><td>number</td><td>一次正向单合并的网格数，默认 1</td></tr>
+      <tr><td>reverseOrderDelay</td><td>number</td><td>每笔反向单下单前延迟（秒），默认 2</td></tr>
+      <tr><td>reorder_price_multiple_num</td><td>number</td><td>配置为 -1 时每轮强制重置次数为 -1，用于救急恢复挂单</td></tr>
+      <tr><td>reorder_price_multiple_num_max</td><td>number</td><td>涨跌幅度次数上限（如 2），防止长期不下单</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.3 量价齐升自动开单（可选）</h3>
+  <p>当 <code>InitPosition == 'Y'</code> 且当前无仓位时，若开启量价齐升，满足条件可直接开始网格下单，无需先手动建仓。</p>
+  <table>
+    <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>volume_surge_auto_open</td><td>string</td><td>Y / N</td></tr>
+      <tr><td>volume_surge_multiple</td><td>number</td><td>当前 K 线量 &gt; 近期均量的倍数</td></tr>
+      <tr><td>price_surge_pct</td><td>number</td><td>价格涨跌幅阈值（如 0.02 = 2%）</td></tr>
+      <tr><td>volume_surge_kline_interval</td><td>string</td><td>K 线周期（如 15m）</td></tr>
+      <tr><td>volume_surge_kline_limit</td><td>number</td><td>取最近 N 根 K 线</td></tr>
+      <tr><td>volume_surge_cooldown_seconds</td><td>number</td><td>触发后冷却时间（秒）</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section" id="state">
+  <h2>三、策略状态与关键变量</h2>
+  <h3>3.1 网格节点状态（state）</h3>
+  <table>
+    <thead><tr><th>状态</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>idle</td><td>空闲，可挂正向单</td></tr>
+      <tr><td>pending</td><td>正向单已挂、待成交</td></tr>
+      <tr><td>cover</td><td>反向单已挂、待成交</td></tr>
+      <tr><td>wait</td><td>已并入合并单，等待合并单成交</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.2 核心内存变量</h3>
+  <table>
+    <thead><tr><th>变量</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>arrNet</td><td>网格节点数组</td></tr>
+      <tr><td>arrNetIdlist</td><td>当前有待处理订单的网格下标列表</td></tr>
+      <tr><td>waitMergeList</td><td>已挂反向单、可参与合并的节点下标</td></tr>
+      <tr><td>mergeOrders</td><td>合并单列表</td></tr>
+      <tr><td>buy_orders_count / sell_orders_count</td><td>当前挂出的买/卖单数量</td></tr>
+      <tr><td>last_trade_price</td><td>上一笔成交价，用于计算下一档触发价</td></tr>
+      <tr><td>trading_flag</td><td>0=不允许挂新正向单；1 或 2=允许</td></tr>
+      <tr><td>trade_count / total_profit</td><td>已成交配对笔数 / 累计已实现利润</td></tr>
+      <tr><td>drop_threshold0 / drop_threshold</td><td>初始涨跌幅 / 当前使用的涨跌幅</td></tr>
+      <tr><td>reorder_price_multiple_num</td><td>涨跌幅度次数，初始 -1</td></tr>
+      <tr><td>initial_grid_count0</td><td>当前轮次使用的「汇总单数量」</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.3 下一档挂单触发价（changePrice）</h3>
+  <ul>
+    <li><strong>long</strong>：<code>changePrice = last_trade_price × (1 - drop_threshold)</code>。当 <strong>买一价 &lt; changePrice</strong> 且 <strong>sell_orders_count ≤ 0</strong> 时，允许挂新正向单（trading_flag=1）。</li>
+    <li><strong>short</strong>：<code>changePrice = last_trade_price × (1 + drop_threshold)</code>。当 <strong>卖一价 &gt; changePrice</strong> 且 <strong>sell_orders_count ≤ 0</strong> 时，允许挂新正向单（trading_flag=1）。</li>
+    <li>若 <strong>buy_orders_count ≤ 0 且 sell_orders_count ≤ 0</strong>，则强制 trading_flag=1（无挂单时可挂）。</li>
+  </ul>
+</div>
+
+<div class="section" id="drop">
+  <h2>四、涨跌幅度与涨跌幅度次数</h2>
+  <h3>4.1 公式</h3>
+  <ul>
+    <li><strong>当前涨跌幅</strong>（drop_threshold）：若 <code>reorder_price_multiple_num &lt; 0</code>：<code>drop_threshold = drop_threshold0</code>；若 <code>≥ 0</code>：<code>drop_threshold = drop_threshold0 × (reorder_price_multiple ^ reorder_price_multiple_num)</code>。</li>
+    <li>若配置了 <strong>reorder_price_multiple_num_max</strong>，则次数在计算前会被限制为不超过该上限。</li>
+  </ul>
+  <h3>4.2 涨跌幅度次数 +1 条件</h3>
+  <p>当<strong>正向单 FILLED/CLOSED</strong>，且为该正向单关联的<strong>全部网格</strong>都<strong>成功挂出反向单</strong>，且<strong>反向单数量达标</strong>时（long：sell_orders_count ≥ initial_grid_count0；short：buy_orders_count ≥ initial_grid_count0），则 <code>reorder_price_multiple_num += 1</code>。</p>
+  <h3>4.3 涨跌幅度次数 -1 条件</h3>
+  <ul>
+    <li><strong>反向单直接成交</strong>：该笔反向单 FILLED/CLOSED，且（成交后剩余反向单数 ≥ initial_grid_count0 或剩余为 0）且 <code>reorder_price_multiple_num &gt; -1</code> 时，<code>reorder_price_multiple_num -= 1</code>。</li>
+    <li><strong>合并单成交</strong>：合并单 FILLED/CLOSED 后，按合并前反向单数是否达标及合并笔数，<code>reorder_price_multiple_num -= merged_orders_count</code>（可减多档）。</li>
+  </ul>
+  <h3>4.4 自动重置（无挂单时）</h3>
+  <p>当 <strong>arrNetIdlist 与 mergeOrders 均为空</strong>（例如全部平仓后）时，在 <code>run_trade()</code> 开头：<code>drop_threshold = drop_threshold0</code>，<code>reorder_price_multiple_num = -1</code>。</p>
+</div>
+
+<div class="section" id="reorder-logic">
+  <h2>涨跌幅度次数（reorder_price_multiple_num）完整逻辑说明</h2>
+  <p>策略 121493081200101180879985 为 <strong>short</strong>、PIPPINUSDT，参数：初始涨跌幅 0.006、涨跌幅倍数 20、当前汇总单数量 2。<br>
+  当前 <strong>涨跌幅度次数 = 4</strong>，即 <code>drop_threshold = 0.006 × 20^4 = 960</code>，下一档挂单触发价 ≈ 456，导致不再挂新单。</p>
+  <hr>
+
+  <h3>一、变量含义</h3>
+  <table>
+    <thead><tr><th>变量</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td><code>reorder_price_multiple_num</code></td><td>涨跌幅度次数，初始 <strong>-1</strong></td></tr>
+      <tr><td><code>drop_threshold0</code></td><td>初始涨跌幅（如 0.006）</td></tr>
+      <tr><td><code>drop_threshold</code></td><td>当前涨跌幅 = <code>drop_threshold0 × (倍数 ^ 涨跌幅度次数)</code></td></tr>
+      <tr><td><code>initial_grid_count0</code></td><td>当前汇总单数量（一次正向单对应几格，如 2）</td></tr>
+      <tr><td>short 时「反向单」</td><td>平空用的<strong>买单</strong>，数量记在 <code>buy_orders_count</code></td></tr>
+    </tbody>
+  </table>
+  <hr>
+
+  <h3>二、涨跌幅度次数何时 +1（只加不减时的逻辑）</h3>
+  <p><strong>位置</strong>：<code>dealRecvOrder()</code> 中，当检测到<strong>正向单成交</strong>并<strong>为每个关联网格挂反向单</strong>时。</p>
+  <p><strong>触发条件（四个同时满足）：</strong></p>
+  <ol>
+    <li><strong>正向单状态为 FILLED/CLOSED</strong><br>
+      － 即开空单（short 方向）已成交，<code>state == "pending"</code> 且交易所返回已成交。</li>
+    <li><strong>为当前正向单关联的所有网格都挂了反向单，且每笔都挂成功</strong><br>
+      － <code>related_grid_indices</code> = 与当前 <code>order_id</code> 绑定的所有网格下标；<br>
+      － 对每个 <code>idx in related_grid_indices</code> 都调用了 <code>createOrder</code> 且返回有效（<code>trading_order</code> 为真）；<br>
+      － 即「关联的全部反向挂单都挂成功」。</li>
+    <li><strong>反向单数量达标（short 看 buy_orders_count）</strong><br>
+      － 代码 809–810 行条件（short 部分）：<br>
+      若 <code>len(related_grid_indices) &gt; 1</code>：要求 <code>buy_orders_count &gt;= initial_grid_count0</code>；<br>
+      若 <code>len(related_grid_indices) == 1</code>：要求 <code>buy_orders_count &gt; initial_grid_count0</code>。<br>
+      － 你这边 <code>initial_grid_count0 = 2</code>，且一般是 2 格一汇总，所以是「刚挂完 2 笔反向买单后，buy_orders_count &gt;= 2」即满足。</li>
+    <li><strong>执行</strong><br>
+      － <code>reorder_price_multiple_num += 1</code>；<br>
+      － <code>drop_threshold = drop_threshold0 * (reorder_price_multiple ** reorder_price_multiple_num)</code>。</li>
+  </ol>
+  <p><strong>小结</strong>：每发生一次「<strong>一笔正向开空单成交 → 为其关联的 2 个网格各挂 1 笔平空单，且 2 笔都挂成功，且此时 buy_orders_count &gt;= 2</strong>」，涨跌幅度次数就 <strong>+1</strong>。</p>
+  <hr>
+
+  <h3>三、涨跌幅度次数何时 -1（会减少的逻辑）</h3>
+  <p>有两处会减：</p>
+  <h4>3.1 反向单直接成交（非合并单）</h4>
+  <p><strong>位置</strong>：783–903 行，<code>order_status</code> 为 FILLED/CLOSED 且 <code>state == "cover"</code>（即这一笔是反向单本身成交）。</p>
+  <p><strong>short 时逻辑（899–902 行）：</strong></p>
+  <ul>
+    <li>先做：<code>buy_orders_count -= 1</code>（因为有一笔反向买单成交掉了）。</li>
+    <li>再判断：若 <code>(buy_orders_count &gt;= initial_grid_count0 or buy_orders_count == 0)</code> 且 <code>reorder_price_multiple_num &gt; -1</code>，则：<code>reorder_price_multiple_num -= 1</code>，并重算 <code>drop_threshold</code>。</li>
+  </ul>
+  <p>即：<strong>每有一笔反向买单成交，且（成交后剩余买单数仍 ≥ 汇总单数，或已无买单）时，涨跌幅度次数 -1</strong>。</p>
+  <h4>3.2 反向合并单成交</h4>
+  <p><strong>位置</strong>：964–1010 行，处理 <code>mergeOrders</code> 里某笔合并单 FILLED/CLOSED。</p>
+  <p><strong>short 时逻辑（1006–1010 行）：</strong></p>
+  <ul>
+    <li>先保存合并前：<code>buy_orders_count_before_merge = self.buy_orders_count</code>。</li>
+    <li>合并单成交后，对合并单里的每个网格：<code>buy_orders_count -= 1</code>。</li>
+    <li>若 <code>(buy_orders_count_before_merge &gt;= initial_grid_count0 or self.buy_orders_count == 0)</code> 且 <code>reorder_price_multiple_num &gt; -1</code>，则：<code>reorder_price_multiple_num -= merged_orders_count</code>（按本次合并涉及的反向单笔数减），并重算 <code>drop_threshold</code>。</li>
+  </ul>
+  <p>即：<strong>合并单成交后，按「合并前 buy 数是否达标或合并后是否为 0」决定是否按合并笔数减少涨跌幅度次数</strong>。</p>
+  <hr>
+
+  <h3>四、为什么当前是「4」——五次 +1 的完整过程</h3>
+  <p>初始值为 <strong>-1</strong>。每次满足「正向成交 + 全部反向挂单成功 + 反向单数量达标」就 <strong>+1</strong>。<br>
+  要得到 <strong>reorder_price_multiple_num = 4</strong>，需要上述 +1 逻辑<strong>共触发 5 次</strong>（-1→0→1→2→3→4）。下面按「第几次 +1」列出。</p>
+
+  <h4>第 1 次 +1：-1 → 0</h4>
+  <ul>
+    <li><strong>发生的事</strong>：某笔<strong>正向开空单</strong>（对应 2 个网格）在交易所 <strong>FILLED/CLOSED</strong>；程序为这 2 个网格各挂 1 笔<strong>反向平空单（买）</strong>，2 笔都挂成功；此时 <code>buy_orders_count &gt;= 2</code>，满足 810 行 short 条件。</li>
+    <li><strong>执行</strong>：<code>reorder_price_multiple_num += 1</code> → 从 -1 变为 <strong>0</strong>；<code>drop_threshold = 0.006 × 20^0 = 0.006</code>。</li>
+    <li><strong>含义</strong>：下一档再挂新正向单，需要价格比上次成交价<strong>再涨 0.6%</strong>（short 用 <code>last_trade_price * (1 + 0.006)</code>）。</li>
+  </ul>
+  <h4>第 2 次 +1：0 → 1</h4>
+  <ul>
+    <li><strong>发生的事</strong>：又有一笔<strong>正向开空单</strong>（2 格一汇总）成交；为其 2 个网格各挂 1 笔反向买单，2 笔都成功；<code>buy_orders_count</code> 再次满足 &gt;= 2。</li>
+    <li><strong>执行</strong>：<code>reorder_price_multiple_num += 1</code> → 从 0 变为 <strong>1</strong>；<code>drop_threshold = 0.006 × 20^1 = 0.12</code>。</li>
+    <li><strong>含义</strong>：下一档挂新单需价格再涨 <strong>12%</strong>。</li>
+  </ul>
+  <h4>第 3 次 +1：1 → 2</h4>
+  <ul>
+    <li><strong>发生的事</strong>：第三笔<strong>正向开空单</strong>（2 格汇总）成交；2 笔反向买单都挂成功；<code>buy_orders_count &gt;= 2</code> 再次满足。</li>
+    <li><strong>执行</strong>：<code>reorder_price_multiple_num += 1</code> → 从 1 变为 <strong>2</strong>；<code>drop_threshold = 0.006 × 20^2 = 2.4</code>。</li>
+    <li><strong>含义</strong>：下一档需再涨 <strong>240%</strong>（已是很大幅度）。</li>
+  </ul>
+  <h4>第 4 次 +1：2 → 3</h4>
+  <ul>
+    <li><strong>发生的事</strong>：第四笔<strong>正向开空单</strong>（2 格汇总）成交；2 笔反向买单都挂成功；<code>buy_orders_count &gt;= 2</code> 再次满足。</li>
+    <li><strong>执行</strong>：<code>reorder_price_multiple_num += 1</code> → 从 2 变为 <strong>3</strong>；<code>drop_threshold = 0.006 × 20^3 = 48</code>。</li>
+    <li><strong>含义</strong>：下一档需再涨 <strong>4800%</strong>，触发价已经极高。</li>
+  </ul>
+  <h4>第 5 次 +1：3 → 4</h4>
+  <ul>
+    <li><strong>发生的事</strong>：第五笔<strong>正向开空单</strong>（2 格汇总）成交；2 笔反向买单都挂成功；<code>buy_orders_count &gt;= 2</code> 再次满足。</li>
+    <li><strong>执行</strong>：<code>reorder_price_multiple_num += 1</code> → 从 3 变为 <strong>4</strong>；<code>drop_threshold = 0.006 × 20^4 = 960</code>。</li>
+    <li><strong>含义</strong>：下一档需再涨 <strong>96000%</strong>，即 <code>changePrice = last_trade_price × (1 + 960) ≈ 456</code>；市价约 0.47，永远达不到，所以 <strong>trading_flag 一直为 0，不再挂新单</strong>。</li>
+  </ul>
+  <hr>
+
+  <h3>五、为什么没有减回去？</h3>
+  <ul>
+    <li><strong>-1 的条件</strong>：要有<strong>反向单成交</strong>（直接成交或合并单成交），且成交后要么 <code>buy_orders_count &gt;= initial_grid_count0</code>，要么 <code>buy_orders_count == 0</code>。</li>
+    <li><strong>当前状态</strong>：日志里 <code>buy_orders_count=6</code>、<code>sell_orders_count=0</code>，说明有 6 笔反向买单<strong>挂着未成交</strong>。</li>
+    <li>因此：没有发生「反向单成交」→ 没有触发任何一次 -1 → 涨跌幅度次数一直停在 4。</li>
+    <li>只有等这 6 笔里有一部分<strong>成交</strong>（价格跌到挂单价），才会按上面 3.1 或 3.2 的逻辑减少 <code>reorder_price_multiple_num</code>，<code>drop_threshold</code> 才会降下来，才可能再次满足「卖一价 &gt; 涨跌幅价格」从而挂新单。</li>
+  </ul>
+  <hr>
+
+  <h3>六、总结表</h3>
+  <table>
+    <thead><tr><th>次数</th><th>前值→后值</th><th>当时发生的事件</th><th>当时 drop_threshold</th></tr></thead>
+    <tbody>
+      <tr><td>第1次</td><td>-1→0</td><td>第1笔正向开空(2格)成交，2笔反向买挂成功，buy≥2</td><td class="num">0.006</td></tr>
+      <tr><td>第2次</td><td>0→1</td><td>第2笔正向开空(2格)成交，2笔反向买挂成功，buy≥2</td><td class="num">0.12</td></tr>
+      <tr><td>第3次</td><td>1→2</td><td>第3笔正向开空(2格)成交，2笔反向买挂成功，buy≥2</td><td class="num">2.4</td></tr>
+      <tr><td>第4次</td><td>2→3</td><td>第4笔正向开空(2格)成交，2笔反向买挂成功，buy≥2</td><td class="num">48</td></tr>
+      <tr><td>第5次</td><td>3→4</td><td>第5笔正向开空(2格)成交，2笔反向买挂成功，buy≥2</td><td class="num">960</td></tr>
+    </tbody>
+  </table>
+  <p><strong>结论</strong>：「涨跌幅度次数 = 4」是因为上述 <strong>+1 逻辑一共触发了 5 次</strong>（从 -1 到 4），且之后没有反向单成交，所以没有触发 -1，次数就停在 4；对应的下一档触发价约 456，远高于市价，所以策略不再挂新单。</p>
+</div>
+
+<div class="section" id="flow">
+  <h2>五、主流程简述</h2>
+  <h3>5.1 run_trade()（挂正向单）</h3>
+  <p>1) InitPosition 与仓位检查；2) 无挂单时重置涨跌幅与次数；3) 次数上限截断；4) 计算 drop_threshold；5) 计算 changePrice、置 trading_flag；6) 价格与网格校验；7) 汇总格数、风控与利润校验；8) createOrder 挂正向单，更新状态。</p>
+  <h3>5.2 dealRecvOrder(timeout)（处理订单）</h3>
+  <p>遍历 arrNetIdlist：正向单 FILLED → 挂反向单、可选 +1 次数；正向单取消/超时 → 恢复 idle；反向单 FILLED → 更新利润与次数、恢复 idle；合并单 FILLED → 按 originalArrnetIds 更新各格、扣减计数、减少次数。</p>
+  <h3>5.3 mergeOrder(MergeOrder_Time)</h3>
+  <p>按间隔检测 waitMergeList 内反向单，满足条件的合并为一笔新单，原单撤单，合并单写入 mergeOrders，原网格 state 置为 wait。</p>
+  <h3>5.4 其他</h3>
+  <p><strong>reSetArrNet</strong>：无挂单且网格参数变化时按新配置重建网格。<strong>loadOldOrders</strong>：启动或恢复时将符合条件的历史挂单载入 mergeOrders。</p>
+</div>
+
+<div class="section" id="example-json">
+  <h2>六、配置示例（片段）</h2>
+  <pre class="code">{
+  "id": "策略ID",
+  "exchangeAPI_id": "交易所API的ID",
+  "symbol": "PIPPINUSDT",
+  "trade_type": "usdf",
+  "IsRun": "Y",
+  "strategyType": "grid",
+  "position_direction": "short",
+  "strategy_info": {
+    "leverage": 19,
+    "initial_grid_count": 2,
+    "order_qty": 52,
+    "gridMode": "02",
+    "distance": 0.003,
+    "priceDiffMode": "02",
+    "price_diff": 0.003,
+    "drop_threshold": 0.003,
+    "reorder_price_multiple": 1.2,
+    "reorder_price_multiple_num": -1,
+    "reorder_price_multiple_num_max": 2,
+    "fee_rate": 0.0002,
+    "maxPositionType": "02",
+    "max_position": 300,
+    "maxNotionalValue": 1280,
+    "min_price": 0.01,
+    "max_price": 100,
+    "threshold": 0.001,
+    "tdMode": "cross",
+    "timeOut": 200,
+    "MergeOrder_Proportion": 0.01,
+    "MergeOrder_Time": 30,
+    "MergeOrder_ResetIdle": "N",
+    "InitPosition": "Y"
+  }
+}</pre>
+</div>
+
+<div class="section" id="log">
+  <h2>七、日志与排查</h2>
+  <p>每轮 run_trade 会打一条 INFO，包含：currentPrice、lastPrice、buy_orders_count、sell_orders_count、trading_flag、配对笔数、total_profit、<strong>涨跌幅价格 changePrice</strong>、<strong>当前涨跌幅、初始涨跌幅、涨跌幅倍数、涨跌幅度次数</strong>、当前/最新汇总单数量。根据「涨跌幅价格」与当前买卖盘价可判断是否满足挂单条件。</p>
+</div>
+
+<div class="section" id="version">
+  <h2>八、版本与依赖</h2>
+  <p>依赖：交易所 API（下单、查单、仓位、订单簿、K 线等）、instrumentInfo（tickSize、stepSize、minSize、contractSize 等）。主程序通过配置文件列表（如 configFilePath.json）加载策略 JSON，按策略 id 匹配实例并周期性刷新部分参数，再调用 run_trade、dealRecvOrder、mergeOrder。</p>
+  <p><em>文档版本：基于 20260212 网格策略代码整理。</em></p>
+</div>
+
+<h2 class="replies-title">讨论回复</h2>
+<div id="replies-container"></div>
+<div class="reply-form">
+  <h3 style="color:#1565c0;margin-bottom:0.75rem;">添加回复</h3>
+  <div id="reply-to-bar" class="reply-to-bar" style="display:none;">回复给：<span id="reply-to-name"></span><a class="cancel-reply" id="cancel-reply">取消</a></div>
+  <label>昵称</label>
+  <input type="text" id="reply-author" placeholder="如：小明" maxlength="20">
+  <label>内容</label>
+  <textarea id="reply-content" placeholder="写下你的回复…"></textarea>
+  <button type="button" id="reply-submit">发布回复</button>
+  <p class="hint">回复会保存在本机浏览器中，仅当前设备可见。点某条回复下的「回复」可在其下方继续讨论。</p>
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'swap_grid_strategy_table_replies';
+  var container = document.getElementById('replies-container');
+  function loadReplies() { try { var raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
+  function saveReply(author, body, parentId) {
+    var list = loadReplies();
+    var now = new Date();
+    var timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    list.push({ id: 't' + now.getTime(), author: author, time: timeStr, body: body, parentId: parentId || null });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function esc(s) { return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); }
+  function renderReplies() {
+    var replies = loadReplies();
+    var byParent = {};
+    var topLevel = [];
+    replies.forEach(function (r) { if (r.parentId) { if (!byParent[r.parentId]) byParent[r.parentId] = []; byParent[r.parentId].push(r); } else topLevel.push(r); });
+    function buildNode(r, isNested) {
+      var id = r.id || ('r' + Math.random().toString(36).slice(2, 9));
+      var children = byParent[id] || [];
+      var cls = isNested ? 'reply reply-nested' : 'reply';
+      var childHtml = children.length ? children.map(function (c) { return buildNode(c, true); }).join('') : '';
+      return '<div class="' + cls + '" data-reply-id="' + id + '"><div class="reply-header"><span class="reply-author">' + esc(r.author || '匿名') + '</span><span class="reply-time">' + esc(r.time || '') + '</span></div><div class="reply-body">' + esc(r.body || '') + '</div><div class="reply-actions"><button type="button" class="reply-btn" data-reply-id="' + id + '" data-reply-name="' + esc(r.author || '匿名') + '">回复</button></div>' + (childHtml ? '<div class="reply-children">' + childHtml + '</div>' : '') + '</div>';
+    }
+    container.innerHTML = topLevel.length ? topLevel.map(function (r) { return buildNode(r, false); }).join('') : '<p style="color:#888;">暂无回复，欢迎在下方添加。</p>';
+    container.querySelectorAll('.reply-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window._replyToId = this.getAttribute('data-reply-id');
+        document.getElementById('reply-to-name').textContent = this.getAttribute('data-reply-name') || '';
+        document.getElementById('reply-to-bar').style.display = 'block';
+        document.getElementById('reply-content').focus();
+      });
+    });
+  }
+  document.getElementById('cancel-reply').addEventListener('click', function () { window._replyToId = null; document.getElementById('reply-to-bar').style.display = 'none'; });
+  document.getElementById('reply-submit').addEventListener('click', function () {
+    var author = (document.getElementById('reply-author').value || '').trim() || '匿名';
+    var content = (document.getElementById('reply-content').value || '').trim();
+    if (!content) return;
+    saveReply(author, content, window._replyToId || null);
+    document.getElementById('reply-content').value = '';
+    window._replyToId = null;
+    document.getElementById('reply-to-bar').style.display = 'none';
+    renderReplies();
+  });
+  renderReplies();
+})();
+</script>
+<script src="../reply-user-default.js"></script>
+</body>
+</html>

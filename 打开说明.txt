@@ -1,0 +1,18 @@
+靳家庄子变现系统 - 怎么打开
+
+1. 在终端里执行（在「app框架」目录下起服务）：
+   cd /home/ubuntu/SWAP/app框架
+   python3 -m http.server 8080
+
+2. 浏览器访问：
+   http://localhost:8080/
+   或
+   http://localhost:8080/index.html
+
+3. 在 Cursor 里用 Simple Browser 打开：
+   Ctrl+Shift+P（Mac 用 Cmd+Shift+P）→ 输入 Simple Browser → 选「Simple Browser: Show」
+   → 地址栏输入：http://localhost:8080/
+
+说明：端口 8080 与之前记录一致；若 8080 被占用可改用 8081：
+   python3 -m http.server 8081
+   然后访问 http://localhost:8081/

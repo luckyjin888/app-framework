@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多用户注册说明 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../学习笔记/styles.css">
+  <style>
+    .replies-title { font-size: 1.1rem; color: var(--gold); margin: 2rem 0 1rem; }
+    .reply { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+    .reply-nested { margin-left: 1.5rem; margin-top: 0.5rem; border-left: 3px solid var(--border); padding-left: 0.75rem; }
+    .reply-children { margin-top: 0.5rem; }
+    .reply-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .reply-author { font-weight: 600; color: var(--gold); }
+    .reply-time { font-size: 0.8rem; color: var(--muted); }
+    .reply-body { color: var(--text); font-size: 0.95rem; white-space: pre-wrap; }
+    .reply-actions { margin-top: 0.5rem; }
+    .reply-btn { font-size: 0.85rem; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
+    .reply-btn:hover { color: var(--gold); }
+    .reply-to-bar { background: rgba(232,184,74,0.1); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+    .reply-to-bar span { color: var(--gold); }
+    .reply-to-bar .cancel-reply { margin-left: 0.5rem; cursor: pointer; text-decoration: underline; }
+    .reply-form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-top: 1rem; }
+    .reply-form label { display: block; margin-bottom: 0.35rem; color: var(--muted); font-size: 0.9rem; }
+    .reply-form input, .reply-form textarea { width: 100%; max-width: 480px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: inherit; }
+    .reply-form textarea { min-height: 80px; resize: vertical; }
+    .reply-form button { padding: 0.5rem 1.25rem; background: rgba(232,184,74,0.2); color: var(--gold); border: 1px solid var(--gold); border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+    .reply-form button:hover { background: rgba(232,184,74,0.3); }
+    .reply-form .hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="../学习笔记/讨论中.html">← 返回讨论中</a>
+    <a href="../" class="back-btn" style="margin-left:0.5rem">返回首页</a>
+
+    <header class="article-header">
+      <h1>多用户注册说明</h1>
+      <p class="meta">讨论中 · 架构与运维</p>
+    </header>
+
+    <div class="section reply-block">
+      <h2>一、已实现内容</h2>
+      <ul>
+        <li><strong>后端</strong>：<code>app框架/server/server.js</code> 支持文件存储多用户。用户数据保存在 <code>server/data/users.json</code>；启动时加载到内存 Map，注册时写回文件。</li>
+        <li><strong>注册接口</strong>：<code>POST /api/register</code>。参数 <code>username</code>（2～32 位，仅字母/数字/下划线/中文）、<code>password</code>（至少 6 位）；密码 bcrypt 哈希后写入；不允许与管理员同名；注册成功返回 JWT 并写 cookie，即「注册即登录」。</li>
+        <li><strong>登录兼容</strong>：<code>POST /api/login</code> 先校验环境变量中的管理员账号，再查文件用户；任一通过即发 token。</li>
+        <li><strong>注册页</strong>：<code>app框架/register.html</code>。表单：账号、密码、确认密码；前端校验长度与格式；提交后成功则存 token 并跳转（支持 <code>?redirect=</code>）。</li>
+        <li><strong>登录页</strong>：增加「没有账号？去注册」链接；若当前 URL 带 <code>?redirect=</code>，去注册链接会带上同一 redirect，注册后回到原目标页。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2>二、使用方式</h2>
+      <ul>
+        <li>启动后端：<code>cd app框架/server && npm start</code>（端口默认 3000）。</li>
+        <li>新用户：打开 <code>login.html</code> → 点「去注册」→ 填写账号与密码 → 提交后自动登录并跳转。</li>
+        <li>管理员：仍由 <code>.env</code> 中的 <code>ADMIN_USERNAME</code> / <code>ADMIN_PASSWORD</code>（或 <code>ADMIN_PASSWORD_HASH</code>）控制，与文件用户并存。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2>三、规则与限制</h2>
+      <ul>
+        <li>账号：2～32 字符，正则 <code>[a-zA-Z0-9_\u4e00-\u9fa5]+</code>；不可与管理员账号相同。</li>
+        <li>密码：至少 6 位；后端仅存 bcrypt 哈希。</li>
+        <li>当前无「找回密码」与「邮箱验证」；如需可后续扩展。</li>
+      </ul>
+    </div>
+
+    <h2 class="replies-title">讨论回复</h2>
+    <div id="replies-container"></div>
+    <div class="reply-form">
+      <h3 style="color:var(--gold);margin-bottom:0.75rem;">添加回复</h3>
+      <div id="reply-to-bar" class="reply-to-bar" style="display:none;">回复给：<span id="reply-to-name"></span><a class="cancel-reply" id="cancel-reply">取消</a></div>
+      <label>昵称</label>
+      <input type="text" id="reply-author" placeholder="如：小明" maxlength="20">
+      <label>内容</label>
+      <textarea id="reply-content" placeholder="写下你的回复…"></textarea>
+      <button type="button" id="reply-submit">发布回复</button>
+      <p class="hint">回复会保存在本机浏览器中，仅当前设备可见。点某条回复下的「回复」可在其下方继续讨论。</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'swap_register_doc_replies';
+      var container = document.getElementById('replies-container');
+      var currentReplyToId = null;
+
+      function loadReplies() {
+        var local = [];
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) local = JSON.parse(raw);
+        } catch (e) {}
+        local.forEach(function (r, i) { if (!r.id) r.id = 'legacy-' + i; });
+        return local;
+      }
+
+      function saveReply(author, body, parentId) {
+        var list = loadReplies();
+        var now = new Date();
+        var timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        var id = 't' + now.getTime();
+        list.push({ id: id, author: author, time: timeStr, body: body, parentId: parentId || null });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function esc(s) {
+        return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+      }
+
+      function renderReplies() {
+        var replies = loadReplies();
+        var byParent = {};
+        var topLevel = [];
+        replies.forEach(function (r) {
+          var pid = r.parentId || null;
+          if (!pid) topLevel.push(r);
+          else { if (!byParent[pid]) byParent[pid] = []; byParent[pid].push(r); }
+        });
+        function buildNode(r, isNested) {
+          var id = r.id || ('r' + Math.random().toString(36).slice(2, 9));
+          var children = byParent[id] || [];
+          var cls = isNested ? 'reply reply-nested' : 'reply';
+          var childHtml = children.length ? children.map(function (c) { return buildNode(c, true); }).join('') : '';
+          return '<div class="' + cls + '" data-reply-id="' + id + '"><div class="reply-header"><span class="reply-author">' + esc(r.author || '匿名') + '</span><span class="reply-time">' + esc(r.time || '') + '</span></div><div class="reply-body">' + esc(r.body || '') + '</div><div class="reply-actions"><button type="button" class="reply-btn" data-reply-id="' + id + '" data-reply-name="' + esc(r.author || '匿名') + '">回复</button></div>' + (childHtml ? '<div class="reply-children">' + childHtml + '</div>' : '') + '</div>';
+        }
+        var all = topLevel.length ? topLevel.map(function (r) { return buildNode(r, false); }).join('') : '<p class="subtitle">暂无回复，欢迎在下方添加。</p>';
+        container.innerHTML = all;
+        container.querySelectorAll('.reply-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            currentReplyToId = this.getAttribute('data-reply-id');
+            var name = this.getAttribute('data-reply-name') || '';
+            document.getElementById('reply-to-name').textContent = name;
+            document.getElementById('reply-to-bar').style.display = 'block';
+            document.getElementById('reply-content').focus();
+          });
+        });
+      }
+
+      document.getElementById('cancel-reply').addEventListener('click', function () {
+        currentReplyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+      });
+      document.getElementById('reply-submit').addEventListener('click', function () {
+        var author = (document.getElementById('reply-author').value || '').trim() || '匿名';
+        var content = (document.getElementById('reply-content').value || '').trim();
+        if (!content) return;
+        saveReply(author, content, currentReplyToId);
+        document.getElementById('reply-content').value = '';
+        currentReplyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+        renderReplies();
+      });
+      renderReplies();
+    })();
+  </script>
+  <script src="../reply-user-default.js"></script>
+</body>
+</html>

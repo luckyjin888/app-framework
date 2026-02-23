@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>靳家庄子的标普人生 - 期现套利 | 靳家庄子</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 欢迎/设置 -->
+    <section id="setup-screen" class="screen active">
+      <a href="../" class="back-btn">← 返回</a>
+      <div class="setup-content">
+        <div class="top-buttons-only">
+          <button id="start-btn" class="btn btn-primary">开始模拟</button>
+        </div>
+        <h1>靳家庄子的标普人生 · 期现套利</h1>
+        <p class="motto">管钱比赚钱更重要</p>
+        <p class="subtitle">三岗分责 · 彼此约束 · 收益入八账户</p>
+
+        <div class="params-card">
+          <h3>策略参数</h3>
+          <div class="param-grid">
+            <div class="param-item">
+              <label>本金（万元）</label>
+              <input type="number" id="param-capital" value="100" min="10" step="10">
+            </div>
+            <div class="param-item">
+              <label>多单仓位（万元）</label>
+              <input type="number" id="param-long" value="100" min="1" step="10">
+            </div>
+            <div class="param-item">
+              <label>空单仓位（万元）</label>
+              <input type="number" id="param-short" value="100" min="1" step="10">
+            </div>
+            <div class="param-item">
+              <label>预期年化收益率（%）</label>
+              <input type="number" id="param-annual" value="80" step="1">
+            </div>
+            <div class="param-item">
+              <label>自定义参数</label>
+              <select id="custom-param-type">
+                <option value="">无</option>
+                <option value="invest-days">投资天数</option>
+              </select>
+            </div>
+            <div class="param-item custom-param-value-group" id="custom-param-value-group" style="display:none">
+              <label>起始天数</label>
+              <input type="number" id="custom-param-value" placeholder="如 50" min="1" value="1">
+            </div>
+          </div>
+        </div>
+
+        <div class="roles-card">
+          <h3>三岗责任人（职责分离，彼此约束）</h3>
+          <div class="role-items">
+            <div class="role-item role-framework">
+              <h4>① 框架指令</h4>
+              <p class="role-desc">制定策略、设定参数、输出规则，不得直接操作</p>
+              <input type="text" id="role-framework" placeholder="责任人编号">
+            </div>
+            <div class="role-item role-execute">
+              <h4>② 执行操作</h4>
+              <p class="role-desc">按框架指令执行交易，不得擅自修改参数</p>
+              <input type="text" id="role-execute" placeholder="责任人编号">
+            </div>
+            <div class="role-item role-check">
+              <h4>③ 检查</h4>
+              <p class="role-desc">核对执行是否符合框架，监督分配，不得兼岗</p>
+              <input type="text" id="role-check" placeholder="责任人编号">
+            </div>
+          </div>
+        </div>
+
+        <div class="accounts-link">
+          <p>每日收益将按比例分配到 <a href="../">八账户变现系统</a> 的账户比例</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 游戏主界面 -->
+    <section id="game-screen" class="screen">
+      <a href="../" class="back-btn">← 返回</a>
+      <p class="game-motto">管钱比赚钱更重要</p>
+      
+      <header class="game-header">
+        <div>
+          <span>第 <strong id="current-day">1</strong> 天</span>
+          <span class="day-income">日收益: ¥<span id="day-income-display">0</span></span>
+        </div>
+        <div class="roles-badge">
+          <span>框架: <strong id="badge-framework">-</strong></span>
+          <span>执行: <strong id="badge-execute">-</strong></span>
+          <span>检查: <strong id="badge-check">-</strong></span>
+        </div>
+        <div class="game-actions">
+          <button id="next-day-btn" class="btn btn-primary">进入下一天</button>
+          <button id="end-btn" class="btn btn-secondary">随时结束</button>
+        </div>
+      </header>
+
+      <div class="workflow-panel">
+        <h3>三岗流程（彼此约束）</h3>
+        <div class="workflow-steps">
+          <div class="step-card step-1">
+            <span class="step-num">1</span>
+            <h4>框架指令</h4>
+            <p id="step1-detail">策略已设定</p>
+            <span class="step-by">编号: <strong id="step1-by">-</strong></span>
+          </div>
+          <div class="step-arrow">→</div>
+          <div class="step-card step-2">
+            <span class="step-num">2</span>
+            <h4>执行操作</h4>
+            <p id="step2-detail">执行中</p>
+            <span class="step-by">编号: <strong id="step2-by">-</strong></span>
+          </div>
+          <div class="step-arrow">→</div>
+          <div class="step-card step-3">
+            <span class="step-num">3</span>
+            <h4>检查</h4>
+            <p id="step3-detail">待核对</p>
+            <span class="step-by">编号: <strong id="step3-by">-</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="daily-result">
+        <h3>本日收益分配（入八账户）</h3>
+        <div class="allocation-grid" id="allocation-grid"></div>
+        <div class="total-row">
+          <span>本日总收益</span>
+          <strong id="day-total">¥0</strong>
+        </div>
+      </div>
+
+      <div class="summary-panel">
+        <h3>本金与复利</h3>
+        <div class="summary-row">
+          <span>初始本金</span>
+          <strong id="display-capital">¥0</strong>
+        </div>
+        <div class="summary-row highlight-row">
+          <span>有效本金</span>
+          <strong id="display-effective-capital">¥0</strong>
+        </div>
+        <div class="summary-row">
+          <span>财务自由复投</span>
+          <strong id="display-freedom-reinvest">¥0</strong>
+        </div>
+        <div class="summary-row">
+          <span>累计收益（复利利滚利）</span>
+          <strong id="total-profit">¥0</strong>
+        </div>
+        <div class="summary-row">
+          <span>已分配八账户</span>
+          <strong id="total-allocated">¥0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结果 -->
+    <section id="result-screen" class="screen">
+      <a href="../" class="back-btn">← 返回</a>
+      <div class="result-content">
+        <div class="top-buttons-only">
+          <button id="restart-btn" class="btn btn-primary">再来一局</button>
+        </div>
+        <h1>靳家庄子的标普人生 · 模拟完成</h1>
+        <p class="result-intro">靳家庄子的标普人生 · 期现套利 · 三岗分责实践</p>
+        <div class="result-stats">
+          <div class="result-card">
+            <h3>累计收益</h3>
+            <p class="big-number" id="final-profit">¥0</p>
+          </div>
+          <div class="result-card">
+            <h3>模拟天数</h3>
+            <p class="big-number" id="final-days">0</p>
+          </div>
+        </div>
+        <p class="lesson">三岗分离：框架定规则，执行不越权，检查来约束。</p>
+      </div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

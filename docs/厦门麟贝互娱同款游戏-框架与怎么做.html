@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>厦门麟贝互娱同款游戏 — 框架与怎么做 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../学习笔记/styles.css">
+  <style>
+    .section { margin-bottom: 1.5rem; }
+    nav { margin-bottom: 1rem; }
+    nav a { color: var(--muted); text-decoration: none; margin-right: 1rem; font-size: 0.9rem; }
+    nav a:hover { color: var(--gold); }
+    pre { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.85rem; }
+    .article-header h1 { font-size: 1.5rem; color: var(--gold); margin-bottom: 0.5rem; }
+    .article-header .meta { color: var(--muted); font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
+    th { background: rgba(232,184,74,0.1); color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav><a href="../学习笔记/讨论中.html">← 讨论中</a><a href="../">首页</a></nav>
+    <a href="../学习笔记/讨论中.html">← 返回讨论中</a>
+    <a href="../" class="back-btn" style="margin-left:0.5rem">返回首页</a>
+
+    <header class="article-header">
+      <h1>厦门麟贝互娱同款游戏 — 框架与怎么做</h1>
+      <p class="meta">文档库 · 同款花园/种植类 · 技术选型与项目结构</p>
+    </header>
+
+    <div class="section reply-block">
+      <h2 id="goal">一、先定目标：做哪一类</h2>
+      <p>厦门麟贝互娱的《我的花园世界》是<strong>模拟经营 + 种植 + 社交</strong>的休闲手游。你要做「同款」可以先选一个范围，再搭框架：</p>
+      <table>
+        <thead><tr><th>类型</th><th>适合</th><th>框架倾向</th></tr></thead>
+        <tbody>
+          <tr><td><strong>网页小游戏</strong></td><td>先上线、H5 分享、不打包 App</td><td>纯 HTML+JS 或 Phaser / Cocos Creator 网页版</td></tr>
+          <tr><td><strong>微信/抖音小游戏</strong></td><td>在平台内跑、用平台账号与分享</td><td>小游戏引擎 + 平台 SDK（如 Cocos / Laya 小游戏适配）</td></tr>
+          <tr><td><strong>iOS/Android 手游</strong></td><td>上架应用商店、要更好表现与包体</td><td>Unity 或 Cocos Creator，可同时导出 Web</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2 id="framework">二、搭什么框架（推荐几种）</h2>
+      <ul>
+        <li><strong>方案 A：继续用现有「单页 HTML + JS」</strong><br>
+          你现在已有 <code>我的花园世界-demo.html</code> / <code>我的幸福生活-demo.html</code>，在此基础上扩展：加配置表（JSON）、多页面（首页/花园/商店）、本地或后端存档。适合先跑通玩法、再慢慢加功能，无需新框架。</li>
+        <li><strong>方案 B：Phaser 3（2D 网页游戏）</strong><br>
+          JavaScript 2D 游戏引擎，适合做格子种植、动画、场景切换。纯 Web，打包成 PWA 或套 WebView 即可当「类 App」用。学习成本中等。</li>
+        <li><strong>方案 C：Cocos Creator 3.x</strong><br>
+          可视化编辑器 + TypeScript/JS，可发布 Web、微信小游戏、iOS/Android。做同款花园/种植类很合适，资源与社区多。</li>
+        <li><strong>方案 D：Unity + C#</strong><br>
+          做 2D 也完全可以，适合打算上架 App Store/应用宝、后续加 3D 或更复杂玩法。体量比 B/C 大。</li>
+      </ul>
+      <p>若你<strong>先验证玩法、快速迭代</strong>：用方案 A 或 B。若<strong>明确要做小游戏/手游多端</strong>：用 C 或 D。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2 id="structure">三、建议的项目结构（以方案 A 为例）</h2>
+      <p>在现有 <code>app框架</code> 下或单独建一个游戏目录，可以这样搭：</p>
+      <pre>app框架/
+  game/                      # 或单独 my-garden-game/
+    index.html               # 游戏入口/选服
+    garden.html              # 主玩法页（格子、种植、收获）
+    shop.html                # 商店（可选）
+    config/
+      plants.json            # 植物配置表（id、名称、生长时间、奖励）
+      tasks.json             # 每日任务/成就（可选）
+    js/
+      game-state.js          # 存档读写、格子状态
+      garden-logic.js        # 种植/成熟/收获逻辑
+      ui.js                  # 弹窗、计时器、金币展示
+    css/
+      game.css
+    assets/
+      img/                   # 植物图、背景等
+</pre>
+      <p>现有 Node 服务已用 <code>express.static</code> 托管 <code>app框架</code> 上一级目录，把 <code>game/</code> 放在 <code>app框架/game/</code> 下，访问 <code>http://localhost:3389/game/garden.html</code> 即可。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2 id="steps">四、现在要怎么做（分步）</h2>
+      <ol>
+        <li><strong>定平台</strong>：只做网页 / 小游戏 / 手游，选一个主方向。</li>
+        <li><strong>用现有 demo 当起点</strong>：把 <code>我的幸福生活-demo.html</code> 复制到 <code>game/garden.html</code>，把「幸福值、番茄/草莓/玫瑰」等改成你的游戏名与配置；或从 <code>我的花园世界-demo.html</code> 改。</li>
+        <li><strong>配置表抽离</strong>：把 <code>PLANTS</code> 从 JS 里挪到 <code>config/plants.json</code>，页面加载时 fetch 进来，方便以后加植物、调数值。</li>
+        <li><strong>存档</strong>：继续用 localStorage 即可；若要做多端同步或防作弊，再加后端接口（你已有 <code>server</code>，可加 <code>/api/game/save</code>、<code>/api/game/load</code>，用现有登录态）。</li>
+        <li><strong>再扩展</strong>：加每日任务、成就、商店、装扮等，按「数据驱动」加 JSON 配置 + 简单逻辑即可。</li>
+      </ol>
+    </div>
+
+    <div class="section reply-block">
+      <h2 id="summary">五、小结</h2>
+      <p><strong>框架</strong>：先不引入大引擎的话，就搭「HTML + JS + JSON 配置」的小框架（方案 A），和你现有 demo 一致；要做更好表现再上 Phaser 或 Cocos。<br>
+        <strong>怎么做</strong>：以现有 demo 为基底 → 建 <code>game/</code> 目录与 config/js 结构 → 配置表外置 → 存档本地或走现有 server → 再按需求加任务/商店等。</p>
+    </div>
+  </div>
+</body>
+</html>

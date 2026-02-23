@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的花园世界 · Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --card: #161b24;
+      --text: #f0f4f8;
+      --muted: #8fa3bf;
+      --gold: #e8b84a;
+      --border: #2a3544;
+      --green: #7cb342;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans SC', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+    .app { max-width: 480px; margin: 0 auto; }
+    .back { display: inline-block; margin-bottom: 1rem; color: var(--gold); text-decoration: none; font-size: 0.9rem; }
+    .back:hover { text-decoration: underline; }
+    h1 { font-size: 1.35rem; color: var(--gold); margin-bottom: 0.25rem; }
+    .sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
+    .coins-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .coins-bar span { color: var(--muted); font-size: 0.9rem; }
+    .coins-bar strong { color: var(--gold); font-size: 1.1rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .cell {
+      aspect-ratio: 1;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.1s;
+      padding: 0.5rem;
+    }
+    .cell:hover { border-color: var(--gold); }
+    .cell:active { transform: scale(0.98); }
+    .cell.empty { color: var(--muted); font-size: 0.85rem; }
+    .cell.growing { color: var(--green); }
+    .cell.ready { border-color: var(--gold); color: var(--gold); }
+    .cell .icon { font-size: 1.8rem; margin-bottom: 0.25rem; }
+    .cell .label { font-size: 0.75rem; }
+    .cell .time { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      padding: 1rem;
+    }
+    .modal.show { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      max-width: 320px;
+      width: 100%;
+    }
+    .modal-box h3 { color: var(--gold); font-size: 1rem; margin-bottom: 0.75rem; }
+    .plant-opt {
+      display: block;
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      margin-bottom: 0.5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    .plant-opt:hover { border-color: var(--gold); }
+    .plant-opt .name { color: var(--gold); }
+    .plant-opt .info { font-size: 0.8rem; color: var(--muted); }
+    .modal-cancel {
+      margin-top: 0.75rem;
+      padding: 0.4rem 0;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .modal-cancel:hover { color: var(--text); }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="index.html" class="back">← 返回首页</a>
+    <a href="学习笔记/讨论中.html" class="back" style="margin-left:0.5rem">讨论中</a>
+    <h1>我的花园世界</h1>
+    <p class="sub">点击空格子种植，成熟后点击收获</p>
+
+    <div class="coins-bar">
+      <span>金币</span>
+      <strong id="coins">0</strong>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <p class="hint">进度会保存在本机，刷新页面不丢失。</p>
+  </div>
+
+  <div class="modal" id="plantModal">
+    <div class="modal-box">
+      <h3>选择植物</h3>
+      <button type="button" class="plant-opt" data-plant="carrot">
+        <span class="name">🥕 胡萝卜</span><br>
+        <span class="info">生长 15 秒 · 收获 +2 金币</span>
+      </button>
+      <button type="button" class="plant-opt" data-plant="flower">
+        <span class="name">🌻 向日葵</span><br>
+        <span class="info">生长 30 秒 · 收获 +5 金币</span>
+      </button>
+      <button type="button" class="modal-cancel" id="modalCancel">取消</button>
+    </div>
+  </div>
+
+  <script>
+(function () {
+  const PLANTS = {
+    carrot: { name: '胡萝卜', icon: '🥕', growSeconds: 15, reward: 2 },
+    flower:  { name: '向日葵', icon: '🌻', growSeconds: 30, reward: 5 }
+  };
+  const GRID_SIZE = 6;
+  const STORAGE_KEY = 'garden_world_demo';
+
+  let state = {
+    coins: 0,
+    cells: []
+  };
+  for (let i = 0; i < GRID_SIZE; i++) {
+    state.cells.push({ plantId: null, plantedAt: null });
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        state.coins = saved.coins || 0;
+        if (Array.isArray(saved.cells) && saved.cells.length === GRID_SIZE) {
+          state.cells = saved.cells;
+        }
+      }
+    } catch (e) {}
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ coins: state.coins, cells: state.cells }));
+    } catch (e) {}
+  }
+
+  function isReady(cell) {
+    if (!cell.plantId) return false;
+    const config = PLANTS[cell.plantId];
+    const elapsed = (Date.now() / 1000) - cell.plantedAt;
+    return elapsed >= config.growSeconds;
+  }
+  function getRemain(cell) {
+    if (!cell.plantId) return 0;
+    const config = PLANTS[cell.plantId];
+    const elapsed = (Date.now() / 1000) - cell.plantedAt;
+    const remain = config.growSeconds - elapsed;
+    return Math.max(0, Math.ceil(remain));
+  }
+  function harvest(cell) {
+    if (!isReady(cell)) return 0;
+    const config = PLANTS[cell.plantId];
+    cell.plantId = null;
+    cell.plantedAt = null;
+    return config.reward;
+  }
+
+  function renderCell(cell, index) {
+    const div = document.createElement('div');
+    div.className = 'cell';
+    div.dataset.index = index;
+    if (!cell.plantId) {
+      div.classList.add('empty');
+      div.innerHTML = '<span class="icon">➕</span><span class="label">点击种植</span>';
+    } else if (isReady(cell)) {
+      div.classList.add('ready');
+      const cfg = PLANTS[cell.plantId];
+      div.innerHTML = '<span class="icon">' + cfg.icon + '</span><span class="label">' + cfg.name + '</span><span class="time">点击收获</span>';
+    } else {
+      div.classList.add('growing');
+      const cfg = PLANTS[cell.plantId];
+      div.innerHTML = '<span class="icon">' + cfg.icon + '</span><span class="label">' + cfg.name + '</span><span class="time" data-remain>' + getRemain(cell) + ' 秒</span>';
+    }
+    return div;
+  }
+
+  function render() {
+    document.getElementById('coins').textContent = state.coins;
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    state.cells.forEach(function (cell, i) {
+      grid.appendChild(renderCell(cell, i));
+    });
+    grid.querySelectorAll('.cell').forEach(function (el) {
+      el.addEventListener('click', onCellClick);
+    });
+  }
+
+  function updateTimers() {
+    state.cells.forEach(function (cell, i) {
+      if (cell.plantId && !isReady(cell)) {
+        const el = document.querySelector('.cell[data-index="' + i + '"] .time[data-remain]');
+        if (el) {
+          const r = getRemain(cell);
+          el.textContent = r + ' 秒';
+          if (r <= 0) render();
+        }
+      }
+    });
+  }
+
+  let selectedIndex = null;
+  const modal = document.getElementById('plantModal');
+  const modalCancel = document.getElementById('modalCancel');
+
+  function onCellClick(ev) {
+    const el = ev.currentTarget;
+    const index = parseInt(el.dataset.index, 10);
+    const cell = state.cells[index];
+    if (!cell.plantId) {
+      selectedIndex = index;
+      modal.classList.add('show');
+      return;
+    }
+    if (isReady(cell)) {
+      const reward = harvest(cell);
+      state.coins += reward;
+      save();
+      render();
+    }
+  }
+
+  modal.querySelectorAll('.plant-opt').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const plantId = btn.dataset.plant;
+      if (selectedIndex != null && state.cells[selectedIndex] && !state.cells[selectedIndex].plantId) {
+        state.cells[selectedIndex].plantId = plantId;
+        state.cells[selectedIndex].plantedAt = Date.now() / 1000;
+        save();
+        render();
+      }
+      modal.classList.remove('show');
+      selectedIndex = null;
+    });
+  });
+  modalCancel.addEventListener('click', function () {
+    modal.classList.remove('show');
+    selectedIndex = null;
+  });
+
+  load();
+  render();
+  setInterval(updateTimers, 1000);
+})();
+  </script>
+</body>
+</html>

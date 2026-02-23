@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户管理 | 靳家庄子变现系统</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-wrap { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    .admin-wrap h1 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+    .admin-wrap .sub { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .admin-table { width: 100%; border-collapse: collapse; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .admin-table th, .admin-table td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    .admin-table th { background: rgba(232,184,74,0.1); color: var(--accent-gold); font-weight: 600; }
+    .admin-table tr:last-child td { border-bottom: none; }
+    .admin-table .col-actions { white-space: nowrap; }
+    .admin-table .btn-edit { padding: 0.35rem 0.75rem; font-size: 0.85rem; background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--text-secondary); cursor: pointer; }
+    .admin-table .btn-edit:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .admin-table .edit-inline { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .admin-table .edit-inline input { padding: 0.4rem 0.6rem; max-width: 140px; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary); }
+    .admin-table .edit-inline button { padding: 0.35rem 0.6rem; font-size: 0.85rem; cursor: pointer; border-radius: 6px; border: none; }
+    .admin-table .edit-inline .save { background: var(--accent-gold); color: #0c0f14; }
+    .admin-table .edit-inline .cancel { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+    .admin-msg { padding: 1rem; background: rgba(232,184,74,0.1); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-secondary); margin-bottom: 1rem; }
+    .admin-msg.error { background: rgba(248,113,113,0.1); border-color: #f87171; color: #f87171; }
+    .back-links { margin-bottom: 1rem; }
+    .back-links a { margin-right: 0.75rem; font-size: 0.9rem; color: var(--text-secondary); text-decoration: none; }
+    .back-links a:hover { color: var(--accent-gold); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="admin-wrap">
+      <div class="back-links">
+        <a href="index.html">← 首页</a>
+        <a href="学习笔记/定稿.html">文档库</a>
+        <a href="#" id="logout-btn">登出</a>
+      </div>
+      <h1>用户管理</h1>
+      <p class="sub">仅管理员可查看与编辑；可修改用户昵称。</p>
+      <div id="admin-msg" class="admin-msg" style="display:none;"></div>
+      <div id="my-profile" style="display:none; margin-bottom:1.5rem; padding:1rem; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius);">
+        <h2 style="font-size:1.05rem; margin-bottom:0.75rem;">我的资料</h2>
+        <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:0.5rem;">账号：<span id="my-username"></span></p>
+        <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:0.5rem;">昵称：<input type="text" id="my-nickname-input" maxlength="32" style="padding:0.4rem 0.6rem; background:var(--bg-dark); border:1px solid var(--border); border-radius:6px; color:var(--text-primary);"> <button type="button" id="my-nickname-save" style="padding:0.4rem 0.75rem; background:var(--accent-gold); color:#0c0f14; border:none; border-radius:6px; cursor:pointer;">保存</button></p>
+      </div>
+      <div id="admin-content"></div>
+    </div>
+  </div>
+  <script src="auth-check.js"></script>
+  <script>
+    (function () {
+      var apiBase = window.APP_AUTH_API || '';
+      var token = localStorage.getItem('app_token');
+      var msgEl = document.getElementById('admin-msg');
+      var contentEl = document.getElementById('admin-content');
+      var myProfileEl = document.getElementById('my-profile');
+      var currentUsername = '';
+
+      function showMsg(text, isError) {
+        msgEl.textContent = text || '';
+        msgEl.style.display = text ? 'block' : 'none';
+        msgEl.className = 'admin-msg' + (isError ? ' error' : '');
+      }
+
+      function authHeaders() {
+        return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+      }
+
+      function loadMeAndUsers() {
+        contentEl.innerHTML = '<p>加载中…</p>';
+        fetch(apiBase + '/api/me', { headers: authHeaders() })
+          .then(function (r) {
+            if (r.status !== 200) return Promise.reject();
+            return r.json();
+          })
+          .then(function (me) {
+            if (me.ok && me.username) {
+              currentUsername = me.username;
+              document.getElementById('my-username').textContent = me.username;
+              document.getElementById('my-nickname-input').value = me.nickname || me.username;
+              myProfileEl.style.display = 'block';
+            }
+          })
+          .catch(function () {})
+          .then(function () {
+            return fetch(apiBase + '/api/users', { headers: authHeaders() });
+          })
+          .then(function (r) {
+            if (r.status === 403) {
+              contentEl.innerHTML = '<p class="admin-msg">仅管理员可查看全部用户列表。你可以在上方修改自己的昵称。</p>';
+              return null;
+            }
+            if (r.status === 401) return null;
+            return r.json();
+          })
+          .then(function (data) {
+            if (!data) return;
+            if (data.ok && data.users) {
+              renderTable(data.users);
+            } else {
+              contentEl.innerHTML = '<p class="admin-msg error">加载失败</p>';
+            }
+          })
+          .catch(function () {
+            contentEl.innerHTML = '<p class="admin-msg error">网络错误，请确认后端已启动。</p>';
+          });
+      }
+
+      document.getElementById('my-nickname-save').addEventListener('click', function () {
+        if (!currentUsername) return;
+        var nick = (document.getElementById('my-nickname-input').value || '').trim().slice(0, 32) || currentUsername;
+        fetch(apiBase + '/api/users/' + encodeURIComponent(currentUsername), {
+          method: 'PATCH',
+          headers: authHeaders(),
+          body: JSON.stringify({ nickname: nick })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res.ok) showMsg('昵称已保存');
+            else showMsg(res.message || '保存失败', true);
+          })
+          .catch(function () { showMsg('网络错误', true); });
+      });
+
+      function renderTable(users) {
+        if (!users.length) {
+          contentEl.innerHTML = '<p class="admin-msg">暂无注册用户。</p>';
+          return;
+        }
+        var html = '<table class="admin-table"><thead><tr><th>账号</th><th>昵称</th><th>注册时间</th><th>操作</th></tr></thead><tbody>';
+        users.forEach(function (u) {
+          var created = (u.createdAt || '').slice(0, 19).replace('T', ' ');
+          html += '<tr data-username="' + escapeHtml(u.username) + '"><td class="col-username">' + escapeHtml(u.username) + '</td><td class="col-nickname">' + escapeHtml(u.nickname || u.username) + '</td><td>' + escapeHtml(created) + '</td><td class="col-actions"><button type="button" class="btn-edit" data-username="' + escapeHtml(u.username) + '">编辑</button></td></tr>';
+        });
+        html += '</tbody></table>';
+        contentEl.innerHTML = html;
+        contentEl.querySelectorAll('.btn-edit').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var username = this.getAttribute('data-username');
+            var row = contentEl.querySelector('tr[data-username="' + username + '"]');
+            var nicknameCell = row.querySelector('.col-nickname');
+            var currentNick = (nicknameCell.textContent || '').trim() || username;
+            nicknameCell.innerHTML = '<div class="edit-inline"><input type="text" value="' + escapeHtml(currentNick) + '" maxlength="32" id="edit-nick-' + escapeHtml(username) + '"><button type="button" class="save">保存</button><button type="button" class="cancel">取消</button></div>';
+            var input = nicknameCell.querySelector('input');
+            input.focus();
+            nicknameCell.querySelector('.save').addEventListener('click', function () {
+              var val = (input.value || '').trim().slice(0, 32) || username;
+              fetch(apiBase + '/api/users/' + encodeURIComponent(username), {
+                method: 'PATCH',
+                headers: authHeaders(),
+                body: JSON.stringify({ nickname: val })
+              })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                  if (res.ok) {
+                    nicknameCell.textContent = res.nickname || username;
+                    nicknameCell.innerHTML = escapeHtml(res.nickname || username);
+                  } else {
+                    showMsg(res.message || '保存失败', true);
+                  }
+                })
+                .catch(function () { showMsg('网络错误', true); });
+            });
+            nicknameCell.querySelector('.cancel').addEventListener('click', function () {
+              nicknameCell.textContent = currentNick;
+            });
+          });
+        });
+      }
+
+      function escapeHtml(s) {
+        if (s == null) return '';
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      document.getElementById('logout-btn').addEventListener('click', function (e) {
+        e.preventDefault();
+        fetch(apiBase + '/api/logout', { method: 'POST', credentials: 'include' }).then(function () {
+          localStorage.removeItem('app_token');
+          location.href = 'login.html?redirect=' + encodeURIComponent('用户管理.html');
+        });
+      });
+
+      loadMeAndUsers();
+    })();
+  </script>
+</body>
+</html>

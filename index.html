@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>靳家庄子的标普人生 · 靳家庄子变现系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 欢迎界面 -->
+    <section id="welcome-screen" class="screen active">
+      <div class="welcome-content">
+        <div class="top-actions">
+          <div class="top-nav-cards">
+            <a href="term-arbitrage/" class="top-nav-card">
+              <span class="top-nav-title">靳家庄子的标普人生</span>
+              <span class="top-nav-sub">期限套利游戏</span>
+              <span class="top-nav-arrow">→</span>
+            </a>
+            <a href="grid-arbitrage/" class="top-nav-card">
+              <span class="top-nav-title">靳家庄子的标普人生</span>
+              <span class="top-nav-sub">期现套利</span>
+              <span class="top-nav-arrow">→</span>
+            </a>
+            <a href="学习笔记/定稿.html" class="top-nav-card">
+              <span class="top-nav-title">定稿</span>
+              <span class="top-nav-sub">知识萃取成果</span>
+              <span class="top-nav-arrow">→</span>
+            </a>
+            <a href="学习笔记/讨论中.html" class="top-nav-card">
+              <span class="top-nav-title">讨论中</span>
+              <span class="top-nav-sub">头脑风暴, 放飞自我</span>
+              <span class="top-nav-arrow">→</span>
+            </a>
+            <a href="用户管理.html" class="top-nav-card">
+              <span class="top-nav-title">用户管理</span>
+              <span class="top-nav-sub">注册用户与昵称</span>
+              <span class="top-nav-arrow">→</span>
+            </a>
+          </div>
+          <div class="top-buttons">
+            <button id="start-btn" class="btn btn-primary">开始游戏</button>
+            <button id="learn-first-btn" class="btn btn-secondary">先学习八个账户</button>
+          </div>
+        </div>
+        <h1>靳家庄子的标普人生 · 靳家庄子变现系统</h1>
+        <p class="motto">管钱比赚钱更重要</p>
+        <p class="subtitle">八账户理财 · 模拟 + 记账</p>
+        <p class="intro">按比例分配收入，罐子之间不可挪用，养成变现好习惯。</p>
+        
+        <div class="rules-card">
+          <h3>账户比例（可自定义，调一个其余自动平衡至100%）</h3>
+          <div class="percent-grid" id="percent-grid">
+            <div class="percent-item"><div class="percent-row"><label>财务自由</label><input type="number" id="pct-freedom" min="0" max="100" value="55"><span>%</span></div><p class="percent-essence">只投资不花，退休前不动，让钱为你工作</p></div>
+            <div class="percent-item"><div class="percent-row"><label>玩乐</label><input type="number" id="pct-play" min="0" max="100" value="8"><span>%</span></div><p class="percent-essence">每月花光享受，保持动力，避免报复性消费</p></div>
+            <div class="percent-item"><div class="percent-row"><label>长期储蓄</label><input type="number" id="pct-savings" min="0" max="100" value="6"><span>%</span></div><p class="percent-essence">为大目标存钱，旅游买车等梦想储备</p></div>
+            <div class="percent-item"><div class="percent-row"><label>教育</label><input type="number" id="pct-education" min="0" max="100" value="6"><span>%</span></div><p class="percent-essence">投资自己，最好的投资是投资自己</p></div>
+            <div class="percent-item"><div class="percent-row"><label>生活支出</label><input type="number" id="pct-living" min="0" max="100" value="10"><span>%</span></div><p class="percent-essence">区分需要和想要，日常必需支出</p></div>
+            <div class="percent-item"><div class="percent-row"><label>付出</label><input type="number" id="pct-give" min="0" max="100" value="4"><span>%</span></div><p class="percent-essence">越舍得给，越有能力赚，财富才会流动</p></div>
+            <div class="percent-item"><div class="percent-row"><label>Alpha账户</label><input type="number" id="pct-alpha" min="0" max="100" value="6"><span>%</span></div><p class="percent-essence">超额收益，主动投资捕捉超额回报</p></div>
+            <div class="percent-item"><div class="percent-row"><label>贝塔账户</label><input type="number" id="pct-beta" min="0" max="100" value="5"><span>%</span></div><p class="percent-essence">市场基准，被动跟踪稳健配置</p></div>
+          </div>
+          <p class="percent-sum" id="percent-sum">当前合计: 100%</p>
+          <ul class="rules-list">
+            <li>每月收入按上述比例分配到八个账户</li>
+            <li><strong>罐子之间不可挪用</strong></li>
+            <li>模拟无时间限制 + 记账本记录实际收支</li>
+          </ul>
+        </div>
+
+        <div class="input-row">
+          <div class="input-group">
+            <label for="monthly-income">月收入（元）</label>
+            <input type="number" id="monthly-income" placeholder="如 10000" min="1000" step="100" value="10000">
+          </div>
+          <div class="input-group">
+            <label for="freedom-rate">财务自由年化收益率（%）</label>
+            <input type="number" id="freedom-rate" placeholder="如 6" step="0.5" value="6">
+          </div>
+          <div class="input-group">
+            <label for="custom-param-type">自定义参数</label>
+            <select id="custom-param-type">
+              <option value="">无</option>
+              <option value="invest-months">投资时间</option>
+            </select>
+          </div>
+          <div class="input-group custom-param-value-group" id="custom-param-value-group" style="display:none">
+            <label for="custom-param-value">起始月份</label>
+            <input type="number" id="custom-param-value" placeholder="如 50" min="1" value="1">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 游戏主界面 -->
+    <section id="game-screen" class="screen">
+      <a href="#" class="back-btn" id="back-to-welcome">← 返回</a>
+      <p class="game-motto">管钱比赚钱更重要</p>
+      <div class="main-tabs">
+        <button class="tab-btn active" data-tab="simulate">模拟游戏</button>
+        <button class="tab-btn" data-tab="ledger">记账本</button>
+        <button class="tab-btn" data-tab="teach">账户详解</button>
+      </div>
+
+      <!-- 模拟游戏 Tab -->
+      <div id="tab-simulate" class="tab-panel active">
+        <header class="game-header">
+          <div class="month-info">
+            <span>第 <strong id="current-month">1</strong> 月</span>
+            <span class="total-income">月收入: ¥<span id="income-display">0</span></span>
+          </div>
+          <div class="game-actions">
+            <button id="next-month-btn" class="btn btn-secondary">进入下月 →</button>
+            <button id="end-now-btn" class="btn btn-secondary">随时结束</button>
+          </div>
+        </header>
+
+        <div class="jars-container"></div>
+
+        <div class="summary-panel">
+          <h3>财务状况汇总</h3>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="label">财务自由基金</span>
+              <span class="value highlight" id="freedom-total">¥0</span>
+              <span class="sub">年化 <span id="freedom-rate-display">6</span>% 复利</span>
+            </div>
+            <div class="summary-item">
+              <span class="label">长期储蓄</span>
+              <span class="value" id="savings-total">¥0</span>
+            </div>
+            <div class="summary-item">
+              <span class="label">已玩乐/娱乐</span>
+              <span class="value" id="play-spent">¥0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 记账本 Tab -->
+      <div id="tab-ledger" class="tab-panel">
+        <div class="ledger-monthly">
+          <h3>记入月收入</h3>
+          <p class="ledger-monthly-desc">按模拟游戏设定的月收入和八账户比例，一次性分配到各账户</p>
+          <div class="ledger-monthly-row">
+            <span>月收入: ¥<strong id="ledger-income-display">0</strong></span>
+            <button id="ledger-monthly-btn" class="btn btn-primary">记入本月收入</button>
+          </div>
+        </div>
+        <div class="ledger-add">
+          <h3>记一笔（单笔）</h3>
+          <div class="ledger-form">
+            <select id="ledger-account">
+              <option value="freedom">财务自由</option>
+              <option value="play">玩乐</option>
+              <option value="savings">长期储蓄</option>
+              <option value="education">教育</option>
+              <option value="living">生活支出</option>
+              <option value="give">付出</option>
+              <option value="alpha">Alpha账户</option>
+              <option value="beta">贝塔账户</option>
+            </select>
+            <select id="ledger-type">
+              <option value="income">收入</option>
+              <option value="expense">支出</option>
+            </select>
+            <input type="number" id="ledger-amount" placeholder="金额" min="0.01" step="0.01">
+            <input type="text" id="ledger-note" placeholder="备注">
+            <button id="ledger-add-btn" class="btn btn-primary">添加</button>
+          </div>
+        </div>
+
+        <div class="ledger-balances">
+          <h3>各账户余额（记账本）</h3>
+          <div class="ledger-balance-grid" id="ledger-balance-grid"></div>
+        </div>
+
+        <div class="ledger-list">
+          <h3>记录</h3>
+          <div class="ledger-entries" id="ledger-entries"></div>
+        </div>
+      </div>
+
+      <!-- 账户详解 Tab -->
+      <div id="tab-teach" class="tab-panel">
+        <div class="teach-intro">
+          <h3>八账户理财法 · 详解</h3>
+          <p>基于六账户扩展。核心原则：<strong>罐子之间不可挪用</strong>，每笔收入按比例分配，各司其职。</p>
+        </div>
+        <div class="teach-cards">
+          <div class="teach-card" style="--card-color: #3b82f6">
+            <div class="teach-icon">💰</div>
+            <h4>① 财务自由账户 <span class="pct">55%</span></h4>
+            <p class="teach-essence">精髓：只投资不花，退休前不动，让钱为你工作</p>
+            <p class="teach-desc">用于投资股票、基金、ETF 等，产生被动收入。</p>
+            <ul>
+              <li>只能用于投资，退休前不能动用</li>
+              <li>让钱为你工作，实现「睡后收入」</li>
+            </ul>
+          </div>
+          <div class="teach-card" style="--card-color: #8b5cf6">
+            <div class="teach-icon">🎮</div>
+            <h4>② 玩乐账户 <span class="pct">约8%</span></h4>
+            <p class="teach-essence">精髓：每月花光享受，保持动力，避免报复性消费</p>
+            <p class="teach-desc">用于享受生活：聚餐、看电影、旅行等。</p>
+            <ul>
+              <li><strong>每月必须花完</strong>，最多积累 3 个月</li>
+              <li>保持理财动力，避免报复性消费</li>
+            </ul>
+          </div>
+          <div class="teach-card" style="--card-color: #06b6d4">
+            <div class="teach-icon">🏦</div>
+            <h4>③ 长期储蓄账户 <span class="pct">约6%</span></h4>
+            <p class="teach-essence">精髓：为大目标存钱，旅游买车等梦想储备</p>
+            <p class="teach-desc">实现梦想目标：出国旅游、买车、大件消费等。</p>
+            <ul>
+              <li>需要长期积累才能达成的事</li>
+              <li>与「玩乐」不同：玩乐每月花，储蓄为目标存</li>
+            </ul>
+          </div>
+          <div class="teach-card" style="--card-color: #10b981">
+            <div class="teach-icon">📚</div>
+            <h4>④ 教育账户 <span class="pct">约6%</span></h4>
+            <p class="teach-essence">精髓：投资自己，最好的投资是投资自己</p>
+            <p class="teach-desc">自我提升：买书、课程、学习技能。</p>
+            <ul>
+              <li>投资自己 = 提高未来收入能力</li>
+              <li>最好的投资是投资自己</li>
+            </ul>
+          </div>
+          <div class="teach-card" style="--card-color: #f59e0b">
+            <div class="teach-icon">🏠</div>
+            <h4>⑤ 生活支出账户 <span class="pct">约10%</span></h4>
+            <p class="teach-essence">精髓：区分需要和想要，日常必需支出</p>
+            <p class="teach-desc">日常必需：房租/房贷、水电、交通、保险、食物等。</p>
+            <ul>
+              <li>区分「需要」和「想要」</li>
+              <li>若不够，下次调整比例，不从其他罐子借</li>
+            </ul>
+          </div>
+          <div class="teach-card" style="--card-color: #ec4899">
+            <div class="teach-icon">❤️</div>
+            <h4>⑥ 付出账户 <span class="pct">约4%</span></h4>
+            <p class="teach-essence">精髓：越舍得给，越有能力赚，财富才会流动</p>
+            <p class="teach-desc">帮助他人：捐款、送礼、善举。</p>
+            <ul>
+              <li>培养给予的习惯，财富才会流动</li>
+              <li>越舍得给，越有能力赚</li>
+            </ul>
+          </div>
+          <div class="teach-card" style="--card-color: #6366f1">
+            <div class="teach-icon">α</div>
+            <h4>⑦ Alpha账户 <span class="pct">约6%</span></h4>
+            <p class="teach-essence">精髓：超额收益，主动投资捕捉超额回报</p>
+            <p class="teach-desc">超额收益、主动投资或高回报机会。</p>
+            <ul>
+              <li>用于捕捉Alpha收益</li>
+            </ul>
+          </div>
+          <div class="teach-card" style="--card-color: #14b8a6">
+            <div class="teach-icon">β</div>
+            <h4>⑧ 贝塔账户 <span class="pct">约5%</span></h4>
+            <p class="teach-essence">精髓：市场基准，被动跟踪稳健配置</p>
+            <p class="teach-desc">市场基准、被动跟踪或稳健配置。</p>
+            <ul>
+              <li>用于获取贝塔收益</li>
+            </ul>
+          </div>
+        </div>
+        <div class="teach-footer">
+          <p>「你管理金钱的习惯，比你拥有的钱财数目更重要。」—— 哈维·艾克</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结果界面 -->
+    <section id="result-screen" class="screen">
+      <a href="#" class="back-btn" id="back-to-welcome-result">← 返回</a>
+      <div class="result-content">
+        <div class="top-actions">
+          <div class="top-nav-cards">
+            <a href="term-arbitrage/" class="top-nav-card">
+              <span class="top-nav-title">靳家庄子的标普人生</span>
+              <span class="top-nav-sub">期限套利游戏</span>
+              <span class="top-nav-arrow">→</span>
+            </a>
+            <a href="grid-arbitrage/" class="top-nav-card">
+              <span class="top-nav-title">靳家庄子的标普人生</span>
+              <span class="top-nav-sub">期现套利</span>
+              <span class="top-nav-arrow">→</span>
+            </a>
+            <a href="学习笔记/定稿.html" class="top-nav-card">
+              <span class="top-nav-title">定稿</span>
+              <span class="top-nav-sub">知识萃取成果</span>
+              <span class="top-nav-arrow">→</span>
+            </a>
+            <a href="学习笔记/讨论中.html" class="top-nav-card">
+              <span class="top-nav-title">讨论中</span>
+              <span class="top-nav-sub">头脑风暴, 放飞自我</span>
+              <span class="top-nav-arrow">→</span>
+            </a>
+            <a href="用户管理.html" class="top-nav-card">
+              <span class="top-nav-title">用户管理</span>
+              <span class="top-nav-sub">注册用户与昵称</span>
+              <span class="top-nav-arrow">→</span>
+            </a>
+          </div>
+          <div class="top-buttons">
+            <button id="restart-btn" class="btn btn-primary">再来一局</button>
+          </div>
+        </div>
+        <h1>靳家庄子的标普人生 · 🎉 模拟完成！</h1>
+        <p class="result-intro" id="result-intro">八账户理财模拟实践...</p>
+        
+        <div class="result-stats">
+          <div class="result-card main">
+            <h3>财务自由账户</h3>
+            <p class="big-number" id="final-freedom">¥0</p>
+            <p>被动收入种子基金</p>
+          </div>
+          <div class="result-card">
+            <h3>长期储蓄</h3>
+            <p class="big-number" id="final-savings">¥0</p>
+          </div>
+          <div class="result-card">
+            <h3>教育投入</h3>
+            <p class="big-number" id="final-education">¥0</p>
+          </div>
+        </div>
+
+        <p class="lesson">记住：<strong>罐子之间不可挪用</strong>。某罐不够时，下次调整比例，而非临时借用。</p>
+        <p class="motto-result">管钱比赚钱更重要</p>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

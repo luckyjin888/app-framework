@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>output-app-framework-web.mdc 是什么 | 文档库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../学习笔记/styles.css">
+  <style>
+    .replies-title { font-size: 1.1rem; color: var(--gold); margin: 2rem 0 1rem; }
+    .reply { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+    .reply-nested { margin-left: 1.5rem; margin-top: 0.5rem; border-left: 3px solid var(--border); padding-left: 0.75rem; }
+    .reply-children { margin-top: 0.5rem; }
+    .reply-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .reply-author { font-weight: 600; color: var(--gold); }
+    .reply-time { font-size: 0.8rem; color: var(--muted); }
+    .reply-body { color: var(--text); font-size: 0.95rem; white-space: pre-wrap; }
+    .reply-actions { margin-top: 0.5rem; }
+    .reply-btn { font-size: 0.85rem; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
+    .reply-btn:hover { color: var(--gold); }
+    .reply-to-bar { background: rgba(232,184,74,0.1); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+    .reply-to-bar span { color: var(--gold); }
+    .reply-to-bar .cancel-reply { margin-left: 0.5rem; cursor: pointer; text-decoration: underline; }
+    .reply-form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-top: 1rem; }
+    .reply-form label { display: block; margin-bottom: 0.35rem; color: var(--muted); font-size: 0.9rem; }
+    .reply-form input, .reply-form textarea { width: 100%; max-width: 480px; padding: 0.5rem 0.75rem; margin-bottom: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: inherit; }
+    .reply-form textarea { min-height: 80px; resize: vertical; }
+    .reply-form button { padding: 0.5rem 1.25rem; background: rgba(232,184,74,0.2); color: var(--gold); border: 1px solid var(--gold); border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+    .reply-form button:hover { background: rgba(232,184,74,0.3); }
+    .reply-form .hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <a href="../学习笔记/讨论中.html">← 返回讨论中</a>
+    <a href="../" class="back-btn" style="margin-left:0.5rem">返回首页</a>
+
+    <header class="article-header">
+      <h1>output-app-framework-web.mdc 是什么？</h1>
+      <p class="meta">Cursor 规则文件 · 回答整理成网页（可回复形式）</p>
+    </header>
+
+    <div class="section reply-block">
+      <h2>一、文件类型与位置</h2>
+      <ul>
+        <li><strong>类型</strong>：Cursor 的<strong>规则文件</strong>，扩展名 <code>.mdc</code>（Cursor rule）。</li>
+        <li><strong>路径</strong>：<code>/home/ubuntu/.cursor/rules/output-app-framework-web.mdc</code>，即工作区下的 <code>.cursor/rules/</code> 目录。</li>
+        <li><strong>是否自动应用</strong>：文件头里写了 <code>alwaysApply: true</code>，所以<strong>每次对话都会自动生效</strong>，无需手动勾选。</li>
+      </ul>
+    </div>
+
+    <div class="section reply-block">
+      <h2>二、这条规则在约定什么？</h2>
+      <p>核心约定：<strong>用户每次提问后，AI 的回答要整理成文档，放到 SWAP/app 框架下，并以网页（HTML）形式发布，且采用可回复形式。</strong></p>
+      <table>
+        <thead><tr><th>要点</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>输出位置</td><td>文档放在 <code>SWAP/app框架/docs/</code> 或 <code>SWAP/app框架/学习笔记/</code>（页面以「文档库」展示）。</tr>
+          <tr><td>格式</td><td>对外可查阅的版本一律用 <strong>HTML</strong>；纯 .md 仅作临时草稿。</tr>
+          <tr><td>可回复形式</td><td>内容按小块组织，每块可单独被引用、跟帖；HTML 里用帖子/回复式结构（如 <code>.reply-block</code>、小标题）。</tr>
+          <tr><td>入口</td><td>在 <code>app框架/学习笔记/notes-data.js</code> 中增加一条（含 <code>status</code>：定稿 或 讨论中）。定稿与讨论中为两个独立页面，首页两个入口。</tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section reply-block">
+      <h2>三、适用场景</h2>
+      <p>策略说明、需求文档、方案设计、概念解释、配置说明、操作步骤等<strong>一切值得留存查阅</strong>的内容，都会按上述约定整理并发布到 app 框架网页。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>四、小结</h2>
+      <p><code>output-app-framework-web.mdc</code> 是一份<strong>始终生效的 Cursor 规则</strong>，用来保证：回答不仅停留在对话里，还会被整理成结构化的 HTML 文档，放入 app 框架并可从文档库首页访问，且便于按块引用与回复讨论。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>五、和「AI 有记忆」的区别</h2>
+      <p><strong>不是「我（AI）以后有记忆」</strong>，而是：<strong>回答被写成文件，留在你的项目里</strong>。</p>
+      <ul>
+        <li><strong>我这边</strong>：每次新对话、新会话，默认不会自动带上你之前聊过的内容；Cursor 的「记忆」若开启，是另一套机制，和这条规则无关。</li>
+        <li><strong>你这边</strong>：因为每次回答都会按规则整理成 HTML 放到 <code>app框架/docs/</code> 或文档库里，所以<strong>项目里始终有一份可查的文档</strong>——相当于「记忆」是落在<strong>仓库/文件</strong>上，而不是落在 AI 的脑子里。</li>
+      </ul>
+      <p>所以更准确的说法是：<strong>以后你（和任何人）打开这个项目，都能通过 app 框架里的网页看到之前整理好的内容</strong>，不依赖我是否「记得」上次聊了什么。</p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>六、规则不保存成文件，重启后我还能记住吗？</h2>
+      <p><strong>不能。</strong>如果规则只在你我对话里说过、没有写进 <code>.cursor/rules/xxx.mdc</code>，你重启（新对话、新会话或重开 Cursor）之后，我就不会自动带上这条规则。</p>
+      <ul>
+        <li><strong>写在 .mdc 里</strong>：Cursor 每次对话都会读这些文件，把规则注入上下文，所以规则是<strong>靠文件持久化</strong>的。</li>
+        <li><strong>只存在于对话里</strong>：没存成文件就只对当次对话有效，新开对话或重启后就没有了。</li>
+      </ul>
+      <p>结论：<strong>必须保存成这个 .mdc 文件，重启后规则才会一直生效。</strong></p>
+    </div>
+
+    <div class="section reply-block">
+      <h2>七、「喂数据」必须放本地，每次都会自动读一遍吗？</h2>
+      <p>分两种：</p>
+      <ul>
+        <li><strong>规则/指令</strong>（希望我每次对话都遵守）：放在 <code>.cursor/rules/</code> 下的 .mdc 等规则文件里 → <strong>是的，Cursor 每次对话会自动读这些文件</strong>，把规则注入上下文。</li>
+        <li><strong>其他数据</strong>（文档、配置、代码、业务数据）：也必须<strong>在本地/工作区里</strong>我才能读到，但<strong>不是「每次自动全读一遍」</strong>。它们进入上下文的方式是：你<strong>@ 引用</strong>某个文件或文件夹、或我在回答过程中<strong>按需搜索/打开</strong>。所以：数据要在本地才对，读是「按需」或「你引用时」发生，不是每次开场就自动扫一遍全项目。</li>
+      </ul>
+      <p>小结：<strong>要让我用到的东西，确实都要在本地</strong>；<strong>每次自动被读的，主要是 .cursor/rules 里的规则</strong>，其它内容靠你 @ 或我按需读。</p>
+    </div>
+    <h2 class="replies-title">讨论回复</h2>
+    <div id="replies-container"></div>
+    <div class="reply-form">
+      <h3 style="color:var(--gold);margin-bottom:0.75rem;">添加回复</h3>
+      <div id="reply-to-bar" class="reply-to-bar" style="display:none;">回复给：<span id="reply-to-name"></span><a class="cancel-reply" id="cancel-reply">取消</a></div>
+      <label>昵称</label>
+      <input type="text" id="reply-author" placeholder="如：小明" maxlength="20">
+      <label>内容</label>
+      <textarea id="reply-content" placeholder="写下你的回复…"></textarea>
+      <button type="button" id="reply-submit">发布回复</button>
+      <p class="hint">回复会保存在本机浏览器中，仅当前设备可见。点某条回复下的「回复」可在其下方继续讨论。</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var STORAGE_KEY = 'swap_output_rule_replies';
+      var container = document.getElementById('replies-container');
+      function loadReplies() { try { var raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
+      function saveReply(author, body, parentId) {
+        var list = loadReplies();
+        var now = new Date();
+        var timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        list.push({ id: 't' + now.getTime(), author: author, time: timeStr, body: body, parentId: parentId || null });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      function esc(s) { return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); }
+      function renderReplies() {
+        var replies = loadReplies();
+        var byParent = {};
+        var topLevel = [];
+        replies.forEach(function (r) { if (r.parentId) { if (!byParent[r.parentId]) byParent[r.parentId] = []; byParent[r.parentId].push(r); } else topLevel.push(r); });
+        function buildNode(r, isNested) {
+          var id = r.id || ('r' + Math.random().toString(36).slice(2, 9));
+          var children = byParent[id] || [];
+          var cls = isNested ? 'reply reply-nested' : 'reply';
+          var childHtml = children.length ? children.map(function (c) { return buildNode(c, true); }).join('') : '';
+          return '<div class="' + cls + '" data-reply-id="' + id + '"><div class="reply-header"><span class="reply-author">' + esc(r.author || '匿名') + '</span><span class="reply-time">' + esc(r.time || '') + '</span></div><div class="reply-body">' + esc(r.body || '') + '</div><div class="reply-actions"><button type="button" class="reply-btn" data-reply-id="' + id + '" data-reply-name="' + esc(r.author || '匿名') + '">回复</button></div>' + (childHtml ? '<div class="reply-children">' + childHtml + '</div>' : '') + '</div>';
+        }
+        container.innerHTML = topLevel.length ? topLevel.map(function (r) { return buildNode(r, false); }).join('') : '<p class="subtitle">暂无回复，欢迎在下方添加。</p>';
+        container.querySelectorAll('.reply-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            window._replyToId = this.getAttribute('data-reply-id');
+            document.getElementById('reply-to-name').textContent = this.getAttribute('data-reply-name') || '';
+            document.getElementById('reply-to-bar').style.display = 'block';
+            document.getElementById('reply-content').focus();
+          });
+        });
+      }
+      document.getElementById('cancel-reply').addEventListener('click', function () { window._replyToId = null; document.getElementById('reply-to-bar').style.display = 'none'; });
+      document.getElementById('reply-submit').addEventListener('click', function () {
+        var author = (document.getElementById('reply-author').value || '').trim() || '匿名';
+        var content = (document.getElementById('reply-content').value || '').trim();
+        if (!content) return;
+        saveReply(author, content, window._replyToId || null);
+        document.getElementById('reply-content').value = '';
+        window._replyToId = null;
+        document.getElementById('reply-to-bar').style.display = 'none';
+        renderReplies();
+      });
+      renderReplies();
+    })();
+  </script>
+  <script src="../reply-user-default.js"></script>
+</body>
+</html>
